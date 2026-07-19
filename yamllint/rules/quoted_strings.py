@@ -205,9 +205,6 @@ def _quote_match(quote_type, token_style):
 
 
 def _quotes_are_needed(string, is_inside_a_flow):
-    # Quotes needed on strings containing flow tokens
-    if is_inside_a_flow and set(string) & {',', '[', ']', '{', '}'}:
-        return True
 
     loader = yaml.BaseLoader('key: ' + string)
     # Remove the 5 first tokens corresponding to 'key: ' (StreamStartToken,
