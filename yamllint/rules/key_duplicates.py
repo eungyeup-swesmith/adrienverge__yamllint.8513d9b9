@@ -131,8 +131,8 @@ def check(conf, token, prev, next, nextnext, context):
                     # `<<` is "merge key", see http://yaml.org/type/merge.html
                     (next.value != '<<' or
                         conf['forbid-duplicated-merge-keys'])):
+                context['stack'][-1].keys.append(next.value)
+            else:
                 yield LintProblem(
                     next.start_mark.line + 1, next.start_mark.column + 1,
                     f'duplication of key "{next.value}" in mapping')
-            else:
-                context['stack'][-1].keys.append(next.value)
