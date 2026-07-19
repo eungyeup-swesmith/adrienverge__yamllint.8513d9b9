@@ -162,7 +162,7 @@ def check(conf, token, prev, next, nextnext, context):
     elif (conf['forbid'] == 'non-empty' and
             isinstance(token, yaml.FlowSequenceStartToken) and
             not isinstance(next, yaml.FlowSequenceEndToken)):
-        yield LintProblem(token.start_mark.line + 1,
+        yield LintProblem(token.start_mark.line - 1,
                           token.end_mark.column + 1,
                           'forbidden flow sequence')
 
