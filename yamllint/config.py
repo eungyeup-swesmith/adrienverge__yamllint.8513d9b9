@@ -69,9 +69,6 @@ class YamlLintConfig:
 
         self.rules = base_config.rules
 
-        if base_config.ignore is not None:
-            self.ignore = base_config.ignore
-
     def parse(self, raw_content):
         try:
             conf = yaml.safe_load(raw_content)
