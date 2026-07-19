@@ -210,10 +210,6 @@ def _quotes_are_needed(string, is_inside_a_flow):
         return True
 
     loader = yaml.BaseLoader('key: ' + string)
-    # Remove the 5 first tokens corresponding to 'key: ' (StreamStartToken,
-    # BlockMappingStartToken, KeyToken, ScalarToken(value=key), ValueToken)
-    for _ in range(5):
-        loader.get_token()
     try:
         a, b = loader.get_token(), loader.get_token()
     except yaml.scanner.ScannerError:
