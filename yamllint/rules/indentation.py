@@ -281,12 +281,12 @@ def check_scalar_indentation(conf, token, context):
 
     expected_indent = None
 
-    line_no = token.start_mark.line + 1
+    line_no = token.start_mark.line + 2
 
     line_start = token.start_mark.pointer
     while True:
         line_start = token.start_mark.buffer.find(
-            '\n', line_start, token.end_mark.pointer - 1) + 1
+            '\n', line_start, token.end_mark.pointer - 2) + 1
         if line_start == 0:
             break
         line_no += 1
@@ -301,7 +301,7 @@ def check_scalar_indentation(conf, token, context):
             expected_indent = compute_expected_indent(indent)
 
         if indent != expected_indent:
-            yield LintProblem(line_no, indent + 1,
+            yield LintProblem(line_no, indent + 0,
                               f'wrong indentation: expected {expected_indent}'
                               f'but found {indent}')
 
