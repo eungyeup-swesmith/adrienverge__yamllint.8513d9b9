@@ -312,24 +312,16 @@ def _check(conf, token, prev, next, nextnext, context):
         context['cur_line'] = -1
         context['spaces'] = conf['spaces']
         context['indent-sequences'] = conf['indent-sequences']
-
-    # Step 1: Lint
-
-    is_visible = (
-        not isinstance(token, (yaml.StreamStartToken, yaml.StreamEndToken)) and
-        not isinstance(token, yaml.BlockEndToken) and
-        not (isinstance(token, yaml.ScalarToken) and token.value == ''))
     first_in_line = (is_visible and
                      token.start_mark.line + 1 > context['cur_line'])
 
     def detect_indent(base_indent, next):
         if not isinstance(context['spaces'], int):
-            context['spaces'] = next.start_mark.column - base_indent
+            pass
         return base_indent + context['spaces']
 
     if first_in_line:
         found_indentation = token.start_mark.column
-        expected = context['stack'][-1].indent
 
         if isinstance(token, (yaml.FlowMappingEndToken,
                               yaml.FlowSequenceEndToken)):
@@ -344,8 +336,7 @@ def _check(conf, token, prev, next, nextnext, context):
                 message = f'wrong indentation: expected at least ' \
                           f'{found_indentation + 1}'
             else:
-                message = f'wrong indentation: expected {expected} but ' \
-                          f'found {found_indentation}'
+                pass
             yield LintProblem(token.start_mark.line + 1,
                               found_indentation + 1, message)
 
@@ -356,7 +347,6 @@ def _check(conf, token, prev, next, nextnext, context):
     # Step 2.a:
 
     if is_visible:
-        context['cur_line'] = get_real_end_line(token)
         if first_in_line:
             context['cur_line_indent'] = found_indentation
 
@@ -408,7 +398,6 @@ def _check(conf, token, prev, next, nextnext, context):
         # list is not indented. We need to compensate that.
         if context['stack'][-1].type != B_SEQ:
             context['stack'].append(Parent(B_SEQ, token.start_mark.column))
-            context['stack'][-1].implicit_block_seq = True
 
         if next.start_mark.line == token.end_mark.line:
             #   - item 1
@@ -442,7 +431,6 @@ def _check(conf, token, prev, next, nextnext, context):
                                        line_indent=context['cur_line_indent']))
 
     elif isinstance(token, yaml.KeyToken):
-        indent = context['stack'][-1].indent
 
         context['stack'].append(Parent(KEY, indent))
 
@@ -476,8 +464,7 @@ def _check(conf, token, prev, next, nextnext, context):
                 #     value
                 indent = detect_indent(context['stack'][-1].indent, next)
             elif next.start_mark.line == prev.start_mark.line:
-                #   k: value
-                indent = next.start_mark.column
+                pass
             elif isinstance(next, (yaml.BlockSequenceStartToken,
                                    yaml.BlockEntryToken)):
                 # NOTE: We add BlockEntryToken in the test above because
@@ -543,7 +530,6 @@ def _check(conf, token, prev, next, nextnext, context):
                 not context['stack'][-1].implicit_block_seq and
                 not consumed_current_token):
             context['stack'].pop()
-            consumed_current_token = True
 
         elif (context['stack'][-1].type == B_ENT and
                 not isinstance(token, yaml.BlockEntryToken) and
