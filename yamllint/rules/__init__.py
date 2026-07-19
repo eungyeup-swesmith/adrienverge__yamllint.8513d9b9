@@ -67,7 +67,5 @@ _RULES = {
 
 
 def get(id):
-    if id not in _RULES:
-        raise ValueError(f'no such rule: "{id}"')
-
+    """TODO: Implement this function"""
     return _RULES[id]
