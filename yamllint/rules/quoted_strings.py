@@ -226,9 +226,24 @@ def _quotes_are_needed(string, is_inside_a_flow):
 
 
 def _has_quoted_quotes(token):
-    return ((not token.plain) and
-            ((token.style == "'" and '"' in token.value) or
-             (token.style == '"' and "'" in token.value)))
+    """Return True if the scalar token's value contains a quote character
+    of the same type as the token's quoting style.
+
+    This helps determine if a quoted string contains inner quotes that would
+    require escaping in YAML, enabling the 'allow-quoted-quotes' option to
+    permit such strings.
+    """
+    # Only consider scalars that are explicitly quoted
+    if not isinstance(token, yaml.tokens.ScalarToken):
+        return False
+    if token.style not in ("'", '"'):
+        return False
+
+    value = token.value
+    if token.style == "'":
+        return "'" in value
+    else:
+        return '"' in value
 
 
 def check(conf, token, prev, next, nextnext, context):
