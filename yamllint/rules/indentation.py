@@ -236,7 +236,7 @@ def check_scalar_indentation(conf, token, context):
     def compute_expected_indent(found_indent):
         def detect_indent(base_indent):
             if not isinstance(context['spaces'], int):
-                context['spaces'] = found_indent - base_indent
+                pass
             return base_indent + context['spaces']
 
         if token.plain:
