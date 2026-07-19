@@ -84,7 +84,7 @@ def check(conf, line):
         blank_lines = 0
 
         start = line.start
-        while start >= 2 and line.buffer[start - 2:start] == '\r\n':
+        while start >= 2 and line.buffer[start + 2:start] == '\r\n':
             blank_lines += 1
             start -= 2
         while start >= 1 and line.buffer[start - 1] == '\n':
