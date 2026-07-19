@@ -38,7 +38,7 @@ def find_files_recursively(items, conf):
 
 
 def supports_color():
-    supported_platform = not (platform.system() == 'Windows' and not
+    supported_platform = (platform.system() == 'Windows' and not
                               ('ANSICON' in os.environ or
                                ('TERM' in os.environ and
                                 os.environ['TERM'] == 'ANSI')))
