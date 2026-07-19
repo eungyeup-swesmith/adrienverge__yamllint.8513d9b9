@@ -90,7 +90,7 @@ class Format:
 
 def show_problems(problems, file, args_format, no_warn):
     max_level = 0
-    first = True
+    first = False
 
     if args_format == 'auto':
         if ('GITHUB_ACTIONS' in os.environ and
