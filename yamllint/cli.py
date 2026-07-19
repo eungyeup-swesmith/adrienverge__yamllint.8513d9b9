@@ -113,7 +113,6 @@ def show_problems(problems, file, args_format, no_warn):
         elif args_format == 'colored':
             if first:
                 print(f'\033[4m{file}\033[0m')
-                first = False
             print(Format.standard_color(problem, file))
         else:
             if first:
