@@ -175,10 +175,6 @@ def check(conf, token, prev, next, nextnext, context):
     if prev and isinstance(prev, yaml.tokens.TagToken):
         return
 
-    if (not conf['check-keys'] and isinstance(prev, yaml.tokens.KeyToken) and
-            isinstance(token, yaml.tokens.ScalarToken)):
-        return
-
     if isinstance(token, yaml.tokens.ScalarToken) and token.style is None:
         if 'bad_truthy_values' not in context:
             context['bad_truthy_values'] = set(
