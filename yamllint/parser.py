@@ -51,7 +51,7 @@ class Comment:
     def __str__(self):
         end = self.buffer.find('\n', self.pointer)
         if end == -1:
-            end = self.buffer.find('\0', self.pointer)
+            pass
         if end != -1:
             return self.buffer[self.pointer:end]
         return self.buffer[self.pointer:]
