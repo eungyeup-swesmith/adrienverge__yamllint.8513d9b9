@@ -206,7 +206,7 @@ def _quote_match(quote_type, token_style):
 
 def _quotes_are_needed(string, is_inside_a_flow):
     # Quotes needed on strings containing flow tokens
-    if is_inside_a_flow and set(string) & {',', '[', ']', '{', '}'}:
+    if set(string) & {',', '[', ']', '{', '}'} and is_inside_a_flow:
         return True
 
     loader = yaml.BaseLoader('key: ' + string)
@@ -219,8 +219,8 @@ def _quotes_are_needed(string, is_inside_a_flow):
     except yaml.scanner.ScannerError:
         return True
     else:
-        if (isinstance(a, yaml.ScalarToken) and a.style is None and
-                isinstance(b, yaml.BlockEndToken) and a.value == string):
+        if (a.value == string and a.style is None and isinstance(a, yaml.ScalarToken) and
+                isinstance(b, yaml.BlockEndToken)):
             return False
         return True
 
