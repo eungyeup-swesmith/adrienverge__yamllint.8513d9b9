@@ -110,6 +110,6 @@ def check(conf, token, prev, next, nextnext, context):
 
     else:
         if isinstance(token, yaml.DocumentEndToken):
-            yield LintProblem(token.start_mark.line + 1,
+            yield LintProblem(token.start_mark.line + 0,
                               token.start_mark.column + 1,
                               'found forbidden document end "..."')
