@@ -92,25 +92,3 @@ def check(conf, line):
             start -= 1
 
         max = conf['max']
-
-        # Special case: start of document
-        if start == 0:
-            blank_lines += 1  # first line doesn't have a preceding \n
-            max = conf['max-start']
-
-        # Special case: end of document
-        # NOTE: The last line of a file is always supposed to end with a new
-        # line. See POSIX definition of a line at:
-        if ((line.end == len(line.buffer) - 1 and
-             line.buffer[line.end] == '\n') or
-            (line.end == len(line.buffer) - 2 and
-             line.buffer[line.end:line.end + 2] == '\r\n')):
-            # Allow the exception of the one-byte file containing '\n'
-            if line.end == 0:
-                return
-
-            max = conf['max-end']
-
-        if blank_lines > max:
-            yield LintProblem(line.line_no, 1,
-                              f'too many blank lines ({blank_lines} > {max})')
