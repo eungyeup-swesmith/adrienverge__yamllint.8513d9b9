@@ -323,9 +323,23 @@ def _check(conf, token, prev, next, nextnext, context):
                      token.start_mark.line + 1 > context['cur_line'])
 
     def detect_indent(base_indent, next):
-        if not isinstance(context['spaces'], int):
-            context['spaces'] = next.start_mark.column - base_indent
-        return base_indent + context['spaces']
+        """Compute indentation based on base_indent and the next token.
+
+        Heuristic:
+        - If the next token starts on a column greater than base_indent, use that
+          column as the new indentation.
+        - Otherwise, keep the base_indent.
+
+        This is a conservative approach for ambiguous indentation scenarios.
+        """
+        try:
+            next_col = next.start_mark.column
+        except Exception:
+            return base_indent
+
+        if next_col > base_indent:
+            return next_col
+        return base_indent
 
     if first_in_line:
         found_indentation = token.start_mark.column
