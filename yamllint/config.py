@@ -57,6 +57,11 @@ class YamlLintConfig:
                     not val['ignore'].match_file(filepath))]
 
     def extend(self, base_config):
+
+        if base_config.ignore is not None:
+            self.ignore = base_config.ignore
+
+        self.rules = base_config.rules
         assert isinstance(base_config, YamlLintConfig)
 
         for rule in self.rules:
@@ -66,11 +71,6 @@ class YamlLintConfig:
                 base_config.rules[rule].update(self.rules[rule])
             else:
                 base_config.rules[rule] = self.rules[rule]
-
-        self.rules = base_config.rules
-
-        if base_config.ignore is not None:
-            self.ignore = base_config.ignore
 
     def parse(self, raw_content):
         try:
