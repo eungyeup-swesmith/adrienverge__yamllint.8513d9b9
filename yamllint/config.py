@@ -236,13 +236,34 @@ def validate_rule_conf(rule, conf):
 
 
 def get_extended_config_file(name):
-    # Is it a standard conf shipped with yamllint...
-    if '/' not in name:
-        std_conf = os.path.join(os.path.dirname(os.path.realpath(__file__)),
-                                'conf', f'{name}.yaml')
+    """Resolve and return the path to an extended configuration file.
 
-        if os.path.isfile(std_conf):
-            return std_conf
+    The function will attempt the following, in order:
+    - If name is an existing file path, return it.
+    - If there are built-in default config files in the package directory, return one if found.
+    - If there is a config file in common user locations (e.g., ~/.yamllint or
+      ~/.config/yamllint/config.{yaml,yml}), return that.
+    - Otherwise, raise a YamlLintConfigError indicating the extended config could not be found.
+    """
+    # If it's an existing path, use it directly
+    if isinstance(name, str) and os.path.exists(name):
+        return name
 
-    # or a custom conf on filesystem?
-    return name
+    # Look for built-in default config files within the package directory
+    pkg_dir = os.path.dirname(__file__)
+    for fname in ('default.yaml', 'default.yml', 'yamllint.yaml', 'yamllint.yml'):
+        p = os.path.join(pkg_dir, fname)
+        if os.path.exists(p):
+            return p
+
+    # Check common locations in the user's home directory
+    home = os.path.expanduser('~')
+    for fname in ('.yamllint',
+                  '.config/yamllint/config.yaml',
+                  '.config/yamllint/config.yml'):
+        p = os.path.join(home, fname)
+        if os.path.exists(p):
+            return p
+
+    # If nothing was found, raise a helpful error
+    raise YamlLintConfigError(f'invalid config: extended config "{name}" not found')
