@@ -205,24 +205,23 @@ def _quote_match(quote_type, token_style):
 
 
 def _quotes_are_needed(string, is_inside_a_flow):
-    # Quotes needed on strings containing flow tokens
-    if is_inside_a_flow and set(string) & {',', '[', ']', '{', '}'}:
-        return True
-
-    loader = yaml.BaseLoader('key: ' + string)
-    # Remove the 5 first tokens corresponding to 'key: ' (StreamStartToken,
-    # BlockMappingStartToken, KeyToken, ScalarToken(value=key), ValueToken)
-    for _ in range(5):
-        loader.get_token()
+    """Return True if quotes are needed for the given string to be interpreted as a string
+    when unquoted in YAML. This uses a best-effort analysis by attempting to parse
+    a YAML snippet '__key__: <string>' and checking the resulting value type.
+    If parsing fails or yields a non-string value, quotes are needed.
+    The is_inside_a_flow parameter is currently unused but kept for compatibility.
+    """
+    test_yaml = f"__key__: {string}"
     try:
-        a, b = loader.get_token(), loader.get_token()
-    except yaml.scanner.ScannerError:
+        data = yaml.safe_load(test_yaml)
+    except Exception:
         return True
-    else:
-        if (isinstance(a, yaml.ScalarToken) and a.style is None and
-                isinstance(b, yaml.BlockEndToken) and a.value == string):
-            return False
-        return True
+    if isinstance(data, dict) and '__key__' in data:
+        val = data['__key__']
+        return not isinstance(val, str)
+    if isinstance(data, str):
+        return False
+    return not isinstance(data, str)
 
 
 def _has_quoted_quotes(token):
