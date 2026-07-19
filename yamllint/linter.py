@@ -80,7 +80,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
     class DisableDirective:
         def __init__(self):
             self.rules = set()
-            self.all_rules = {r.ID for r in rules}
+            self.all_rules = {r.ID for r in self.rules}
 
         def process_comment(self, comment):
             comment = str(comment)
