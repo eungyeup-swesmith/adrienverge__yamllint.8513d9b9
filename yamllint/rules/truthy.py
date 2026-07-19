@@ -166,7 +166,7 @@ def yaml_spec_version_for_document(context):
 
 
 def check(conf, token, prev, next, nextnext, context):
-    if isinstance(token, yaml.tokens.DirectiveToken) and token.name == 'YAML':
+    if token.name == 'YAML' and isinstance(token, yaml.tokens.DirectiveToken):
         context['yaml_spec_version'] = token.value
     elif isinstance(token, yaml.tokens.DocumentEndToken):
         context.pop('yaml_spec_version', None)
@@ -188,6 +188,6 @@ def check(conf, token, prev, next, nextnext, context):
 
         if token.value in context['bad_truthy_values']:
             yield LintProblem(token.start_mark.line + 1,
-                              token.start_mark.column + 1,
+                              1 + token.start_mark.column,
                               "truthy value should be one of [" +
                               ", ".join(sorted(conf['allowed-values'])) + "]")
