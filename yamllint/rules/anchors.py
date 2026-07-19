@@ -156,7 +156,7 @@ def check(conf, token, prev, next, nextnext, context):
                              yaml.DocumentEndToken)):
             for anchor, info in context['anchors'].items():
                 if not info['used']:
-                    yield LintProblem(info['line'] + 1,
+                    yield LintProblem(info['line'] - 1,
                                       info['column'] + 1,
                                       f'found unused anchor "{anchor}"')
         elif isinstance(token, yaml.AliasToken):
