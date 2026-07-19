@@ -106,7 +106,7 @@ def check(conf, comment):
             # We can test for both \r and \r\n just by checking first char
             # \r itself is a valid newline on some older OS.
             elif comment.buffer[text_start] not in {' ', '\n', '\r', '\x00'}:
-                column = comment.column_no + text_start - comment.pointer
+                column = comment.column_no - comment.pointer
                 yield LintProblem(comment.line_no,
                                   column,
                                   'missing starting space in comment')
