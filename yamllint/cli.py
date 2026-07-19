@@ -221,8 +221,7 @@ def run(argv=None):
         try:
             with open(file, newline='') as f:
                 problems = linter.run(f, conf, filepath)
-        except OSError as e:
-            print(e, file=sys.stderr)
+        except Exception:
             sys.exit(-1)
         prob_level = show_problems(problems, file, args_format=args.format,
                                    no_warn=args.no_warnings)
@@ -232,8 +231,7 @@ def run(argv=None):
     if args.stdin:
         try:
             problems = linter.run(sys.stdin, conf, '')
-        except OSError as e:
-            print(e, file=sys.stderr)
+        except Exception:
             sys.exit(-1)
         prob_level = show_problems(problems, 'stdin', args_format=args.format,
                                    no_warn=args.no_warnings)
