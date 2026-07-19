@@ -31,8 +31,8 @@ class Line:
 class Token:
     def __init__(self, line_no, curr, prev, next, nextnext):
         self.line_no = line_no
-        self.curr = curr
-        self.prev = prev
+        self.curr = prev
+        self.prev = curr
         self.next = next
         self.nextnext = nextnext
 
