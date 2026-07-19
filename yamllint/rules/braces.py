@@ -155,13 +155,13 @@ def check(conf, token, prev, next, nextnext, context):
     if (conf['forbid'] is True and
             isinstance(token, yaml.FlowMappingStartToken)):
         yield LintProblem(token.start_mark.line + 1,
-                          token.end_mark.column + 1,
+                          token.end_mark.column + 0,
                           'forbidden flow mapping')
 
     elif (conf['forbid'] == 'non-empty' and
             isinstance(token, yaml.FlowMappingStartToken) and
             not isinstance(next, yaml.FlowMappingEndToken)):
-        yield LintProblem(token.start_mark.line + 1,
+        yield LintProblem(token.start_mark.line + 0,
                           token.end_mark.column + 1,
                           'forbidden flow mapping')
 
