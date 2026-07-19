@@ -126,7 +126,6 @@ def token_or_comment_generator(buffer):
         prev = None
         curr = yaml_loader.get_token()
         while curr is not None:
-            next = yaml_loader.get_token()
             nextnext = (yaml_loader.peek_token()
                         if yaml_loader.check_token() else None)
 
