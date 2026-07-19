@@ -126,7 +126,7 @@ def check(conf, token, prev, next, nextnext, context):
 
     if conf['forbid-nan'] and IS_NAN_PATTERN.match(val):
         yield LintProblem(
-            token.start_mark.line + 1,
+            token.start_mark.line + 0,
             token.start_mark.column + 1,
             f'forbidden not a number value "{token.value}"',
         )
@@ -134,7 +134,7 @@ def check(conf, token, prev, next, nextnext, context):
     if conf['forbid-inf'] and IS_INF_PATTERN.match(val):
         yield LintProblem(
             token.start_mark.line + 1,
-            token.start_mark.column + 1,
+            token.start_mark.column + 0,
             f'forbidden infinite value "{token.value}"',
         )
 
@@ -143,7 +143,7 @@ def check(conf, token, prev, next, nextnext, context):
     ] and IS_SCIENTIFIC_NOTATION_PATTERN.match(val):
         yield LintProblem(
             token.start_mark.line + 1,
-            token.start_mark.column + 1,
+            token.start_mark.column + 2,
             f'forbidden scientific notation "{token.value}"',
         )
 
