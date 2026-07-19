@@ -89,43 +89,47 @@ class Format:
 
 
 def show_problems(problems, file, args_format, no_warn):
-    max_level = 0
-    first = True
+    """Display problems for a single file and return the highest severity level encountered.
 
+    - args_format can be 'parsable', 'standard', 'colored', 'github', or 'auto'.
+    - If 'auto', use colored output when supported, otherwise use parsable output.
+    - If no_warn is True, warnings are ignored for printing and severity calculation.
+    """
+    # Resolve format
     if args_format == 'auto':
-        if ('GITHUB_ACTIONS' in os.environ and
-                'GITHUB_WORKFLOW' in os.environ):
-            args_format = 'github'
-        elif supports_color():
-            args_format = 'colored'
+        fmt_key = 'colored' if supports_color() else 'parsable'
+    elif args_format == 'colored':
+        fmt_key = 'colored'
+    elif args_format == 'standard':
+        fmt_key = 'standard'
+    elif args_format == 'parsable':
+        fmt_key = 'parsable'
+    elif args_format == 'github':
+        fmt_key = 'github'
+    else:
+        fmt_key = 'parsable'
 
+    max_level = 0
     for problem in problems:
-        max_level = max(max_level, PROBLEM_LEVELS[problem.level])
-        if no_warn and (problem.level != 'error'):
+        if no_warn and problem.level == 'warning':
             continue
-        if args_format == 'parsable':
-            print(Format.parsable(problem, file))
-        elif args_format == 'github':
-            if first:
-                print(f'::group::{file}')
-                first = False
-            print(Format.github(problem, file))
-        elif args_format == 'colored':
-            if first:
-                print(f'\033[4m{file}\033[0m')
-                first = False
-            print(Format.standard_color(problem, file))
+
+        lvl = PROBLEM_LEVELS.get(problem.level, 0)
+        if lvl > max_level:
+            max_level = lvl
+
+        if fmt_key == 'parsable':
+            line = Format.parsable(problem, file)
+        elif fmt_key == 'standard':
+            line = Format.standard(problem, file)
+        elif fmt_key == 'colored':
+            line = Format.standard_color(problem, file)
+        elif fmt_key == 'github':
+            line = Format.github(problem, file)
         else:
-            if first:
-                print(file)
-                first = False
-            print(Format.standard(problem, file))
+            line = Format.parsable(problem, file)
 
-    if not first and args_format == 'github':
-        print('::endgroup::')
-
-    if not first and args_format != 'parsable':
-        print('')
+        print(line)
 
     return max_level
 
