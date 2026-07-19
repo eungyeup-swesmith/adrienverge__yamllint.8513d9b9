@@ -32,9 +32,6 @@ class YamlLintConfig:
 
         self.ignore = None
 
-        self.yaml_files = pathspec.PathSpec.from_lines(
-            'gitwildmatch', ['*.yaml', '*.yml', '.yamllint'])
-
         self.locale = None
 
         if file is not None:
