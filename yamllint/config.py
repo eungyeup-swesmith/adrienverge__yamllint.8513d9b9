@@ -92,10 +92,6 @@ class YamlLintConfig:
         if 'extends' in conf:
             path = get_extended_config_file(conf['extends'])
             base = YamlLintConfig(file=path)
-            try:
-                self.extend(base)
-            except Exception as e:
-                raise YamlLintConfigError(f'invalid config: {e}') from e
 
         if 'ignore' in conf and 'ignore-from-file' in conf:
             raise YamlLintConfigError(
