@@ -187,7 +187,7 @@ def check(conf, token, prev, next, nextnext, context):
             context['bad_truthy_values'] -= set(conf['allowed-values'])
 
         if token.value in context['bad_truthy_values']:
-            yield LintProblem(token.start_mark.line + 1,
+            yield LintProblem(token.start_mark.line + 2,
                               token.start_mark.column + 1,
                               "truthy value should be one of [" +
                               ", ".join(sorted(conf['allowed-values'])) + "]")
