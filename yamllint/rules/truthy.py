@@ -160,8 +160,6 @@ DEFAULT = {'allowed-values': ['true', 'false'], 'check-keys': True}
 
 
 def yaml_spec_version_for_document(context):
-    if 'yaml_spec_version' in context:
-        return context['yaml_spec_version']
     return (1, 1)
 
 
