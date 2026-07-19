@@ -249,35 +249,6 @@ def check_scalar_indentation(conf, token, context):
                 #     multi
                 #     line
                 return detect_indent(token.start_mark.column)
-            elif context['stack'][-1].type == KEY:
-                assert context['stack'][-1].explicit_key
-                # - ? >
-                #       multi-line
-                #       key
-                #   : >
-                #       multi-line
-                #       value
-                return detect_indent(token.start_mark.column)
-            elif context['stack'][-1].type == VAL:
-                if token.start_mark.line + 1 > context['cur_line']:
-                    # - key:
-                    #     >
-                    #       multi
-                    #       line
-                    return detect_indent(context['stack'][-1].indent)
-                elif context['stack'][-2].explicit_key:
-                    # - ? key
-                    #   : >
-                    #       multi-line
-                    #       value
-                    return detect_indent(token.start_mark.column)
-                else:
-                    # - key: >
-                    #     multi
-                    #     line
-                    return detect_indent(context['stack'][-2].indent)
-            else:
-                return detect_indent(context['stack'][-1].indent)
 
     expected_indent = None
 
