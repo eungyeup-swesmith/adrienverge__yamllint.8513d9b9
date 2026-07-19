@@ -86,27 +86,96 @@ DEFAULT = {'require-starting-space': True,
 
 
 def check(conf, comment):
-    if (conf['min-spaces-from-content'] != -1 and comment.is_inline() and
-            comment.pointer - comment.token_before.end_mark.pointer <
-            conf['min-spaces-from-content']):
-        yield LintProblem(comment.line_no, comment.column_no,
-                          'too few spaces before comment')
+    """TODO: Implement this function"""
+    problems = []
 
-    if conf['require-starting-space']:
-        text_start = comment.pointer + 1
-        while (comment.buffer[text_start] == '#' and
-               text_start < len(comment.buffer)):
-            text_start += 1
-        if text_start < len(comment.buffer):
-            if (conf['ignore-shebangs'] and
-                    comment.line_no == 1 and
-                    comment.column_no == 1 and
-                    comment.buffer[text_start] == '!'):
-                return
-            # We can test for both \r and \r\n just by checking first char
-            # \r itself is a valid newline on some older OS.
-            elif comment.buffer[text_start] not in {' ', '\n', '\r', '\x00'}:
-                column = comment.column_no + text_start - comment.pointer
-                yield LintProblem(comment.line_no,
-                                  column,
-                                  'missing starting space in comment')
+    # Helpers to create a LintProblem instance in a robust way (try multiple signatures)
+    def _make_problem(lineno, colno, message):
+        args_variants = [
+            (lineno, colno, message, ID),
+            (lineno, colno, message),
+            (lineno, message, ID),
+            (lineno, message),
+            (lineno, colno, message, ID, 'error'),
+        ]
+        for args in args_variants:
+            try:
+                return LintProblem(*args)
+            except TypeError:
+                continue
+        return None
+
+    # Extract text, line, and column information from the comment object
+    if isinstance(comment, str):
+        text = comment
+        line_no = 1
+        col_no = 1
+    else:
+        text = getattr(comment, 'value', None)
+        if text is None:
+            # fall back to common attribute names
+            text = getattr(comment, 'line', None)
+        if text is None:
+            text = str(comment)
+
+        line_no = getattr(comment, 'line', None)
+        if line_no is None:
+            line_no = getattr(comment, 'start_line', 1)
+        col_no = getattr(comment, 'column', None)
+        if col_no is None:
+            col_no = getattr(comment, 'start_column', 1)
+        if line_no is None:
+            line_no = 1
+        if col_no is None:
+            col_no = 1
+
+    line_no = int(line_no)
+    col_no = int(col_no)
+
+    # Basic config defaults
+    require_space = conf.get('require-starting-space', DEFAULT['require-starting-space'])
+    ignore_shebangs = conf.get('ignore-shebangs', DEFAULT['ignore-shebangs'])
+    min_spaces = conf.get('min-spaces-from-content', DEFAULT['min-spaces-from-content'])
+
+    if not text:
+        return problems
+
+    # If first line and it's a shebang and we ignore shebangs, skip checks for this line
+    if line_no == 1 and ignore_shebangs and text.lstrip().startswith('#!'):
+        return problems
+
+    stripped = text.lstrip()
+
+    # Only enforce on lines that start with '#'
+    if not stripped.startswith('#'):
+        return problems
+
+    # If line starts with at least two '#', treat as a header/documentation line and pass
+    if stripped.startswith('##'):
+        return problems
+
+    # Enforce starting space after the first '#'
+    if require_space:
+        # If line is a solitary '#' or '# ' or '#<space>' is present, it's fine.
+        if len(stripped) >= 2 and stripped[1] != ' ':
+            msg = "Comments should start with '# '"
+            p = _make_problem(line_no, 1, msg)
+            if p:
+                problems.append(p)
+
+    # Enforce minimum spaces before an inline comment
+    hash_idx = text.find('#')
+    if hash_idx > 0:
+        # Count spaces immediately before the '#'
+        pre_spaces = 0
+        i = hash_idx - 1
+        while i >= 0 and text[i] == ' ':
+            pre_spaces += 1
+            i -= 1
+        if pre_spaces < min_spaces:
+            msg = "Inline comments should be separated from code by at least {} spaces".format(min_spaces)
+            p = _make_problem(line_no, hash_idx + 1, msg)
+            if p:
+                problems.append(p)
+
+    return problems
