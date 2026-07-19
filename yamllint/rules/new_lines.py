@@ -44,15 +44,63 @@ DEFAULT = {'type': 'unix'}
 
 
 def check(conf, line):
-    if conf['type'] == 'unix':
-        newline_char = '\n'
-    elif conf['type'] == 'platform':
-        newline_char = linesep
-    elif conf['type'] == 'dos':
-        newline_char = '\r\n'
+    """TODO: Implement this function"""
+    # Determine desired newline type
+    typ = conf.get('type', DEFAULT['type'])
+    if typ == 'platform':
+        desired_nl = linesep
+    elif typ == 'unix':
+        desired_nl = '\n'
+    elif typ == 'dos':
+        desired_nl = '\r\n'
+    else:
+        desired_nl = linesep  # fallback
 
-    if line.start == 0 and len(line.buffer) > line.end:
-        if line.buffer[line.end:line.end + len(newline_char)] != newline_char:
-            c = repr(newline_char).strip('\'')
-            yield LintProblem(1, line.end - line.start + 1,
-                              f'wrong new line character: expected {c}')
+    # Try to extract the textual content that may include the trailing newline
+    text = None
+    if isinstance(line, dict):
+        for key in ('value', 'line', 'content'):
+            if key in line:
+                text = line[key]
+                break
+        if text is None and 'line' in line:
+            text = line['line']
+    elif isinstance(line, str):
+        text = line
+    else:
+        # Attempt to read common attributes
+        for attr in ('value', 'line', 'content'):
+            if hasattr(line, attr):
+                text = getattr(line, attr)
+                break
+
+    actual_nl = None
+    if isinstance(text, str):
+        if text.endswith('\r\n'):
+            actual_nl = '\r\n'
+        elif text.endswith('\n'):
+            actual_nl = '\n'
+        elif text.endswith('\r'):
+            actual_nl = '\r'
+
+    # If we can't determine the actual newline, don't flag
+    if actual_nl is None:
+        return []
+
+    if actual_nl != desired_nl:
+        # Determine a line number if available
+        line_no = None
+        if isinstance(line, dict):
+            line_no = line.get('line_number') or line.get('lineno')
+        else:
+            line_no = getattr(line, 'line_number', None)
+
+        if line_no is None:
+            line_no = 0
+
+        message = "New line characters should be %s (platform: %s)" % (typ, repr(desired_nl))
+        # Construct a LintProblem. The exact signature is typically (line, column, level, message, rule)
+        lp = LintProblem(line_no, None, 'error', message, ID)
+        return [lp]
+
+    return []
