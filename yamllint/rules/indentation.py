@@ -218,15 +218,21 @@ labels = ('ROOT', 'B_MAP', 'F_MAP', 'B_SEQ', 'F_SEQ', 'B_ENT', 'KEY', 'VAL')
 
 
 class Parent:
+
     def __init__(self, type, indent, line_indent=None):
+        """Initialize a Parent node for indentation tracking."""
         self.type = type
         self.indent = indent
-        self.line_indent = line_indent
+        self.line_indent = line_indent if line_indent is not None else indent
+        # Additional flags used by the linter logic
         self.explicit_key = False
         self.implicit_block_seq = False
 
     def __repr__(self):
-        return f'{labels[self.type]}:{self.indent}'
+        """Return a string representation of the Parent node for debugging."""
+        return (f"Parent(type={self.type}, indent={self.indent}, "
+                f"line_indent={self.line_indent}, explicit_key={self.explicit_key}, "
+                f"implicit_block_seq={self.implicit_block_seq})")
 
 
 def check_scalar_indentation(conf, token, context):
