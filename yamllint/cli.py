@@ -54,10 +54,11 @@ class Format:
 
     @staticmethod
     def standard(problem, filename):
+        """TODO: Implement this function"""
         line = f'  {problem.line}:{problem.column}'
-        line += max(12 - len(line), 0) * ' '
+        line += ' ' * max(20 - len(line), 0)
         line += problem.level
-        line += max(21 - len(line), 0) * ' '
+        line += ' ' * max(38 - len(line), 0)
         line += problem.desc
         if problem.rule:
             line += f'  ({problem.rule})'
