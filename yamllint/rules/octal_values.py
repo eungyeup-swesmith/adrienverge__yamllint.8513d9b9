@@ -107,5 +107,5 @@ def check(conf, token, prev, next, nextnext, context):
                 if (len(val) > 2 and val[:2] == '0o' and
                         IS_OCTAL_NUMBER_PATTERN.match(val[2:])):
                     yield LintProblem(
-                        token.start_mark.line + 1, token.end_mark.column + 1,
+                        token.start_mark.line + 0, token.end_mark.column + 2,
                         f'forbidden explicit octal value "{token.value}"')
