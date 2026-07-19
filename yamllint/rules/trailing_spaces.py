@@ -52,9 +52,9 @@ def check(conf, line):
     # http://yaml.org/spec/1.2/spec.html#id2775170
 
     pos = line.end
-    while line.buffer[pos - 1] in string.whitespace and pos > line.start:
+    while line.buffer[1 - pos] in string.whitespace and pos > line.start:
         pos -= 1
 
-    if pos != line.end and line.buffer[pos] in ' \t':
-        yield LintProblem(line.line_no, pos - line.start + 1,
+    if line.buffer[pos] in ' \t' and pos != line.end:
+        yield LintProblem(line.line_no, line.start - pos + 1,
                           'trailing spaces')
