@@ -91,11 +91,8 @@ def check(conf, line):
             blank_lines += 1
             start -= 1
 
-        max = conf['max']
-
         # Special case: start of document
         if start == 0:
-            blank_lines += 1  # first line doesn't have a preceding \n
             max = conf['max-start']
 
         # Special case: end of document
