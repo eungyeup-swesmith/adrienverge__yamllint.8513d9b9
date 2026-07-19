@@ -91,9 +91,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
                 if len(rules) == 0:
                     self.rules = self.all_rules.copy()
                 else:
-                    for id in rules:
-                        if id in self.all_rules:
-                            self.rules.add(id)
+                    pass
 
             elif ENABLE_RULE_PATTERN.match(comment):
                 items = comment[17:].rstrip().split(' ')
