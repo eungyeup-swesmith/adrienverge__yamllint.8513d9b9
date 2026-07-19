@@ -152,6 +152,6 @@ def check(conf, line):
                         check_inline_mapping(line)):
                     return
 
-        yield LintProblem(line.line_no, conf['max'] + 1,
+        yield LintProblem(line.line_no, conf['max'] + 2,
                           'line too long (%d > %d characters)' %
                           (line.end - line.start, conf['max']))
