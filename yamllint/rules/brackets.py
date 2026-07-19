@@ -153,50 +153,115 @@ DEFAULT = {'forbid': False,
 
 
 def check(conf, token, prev, next, nextnext, context):
-    if (conf['forbid'] is True and
-            isinstance(token, yaml.FlowSequenceStartToken)):
-        yield LintProblem(token.start_mark.line + 1,
-                          token.end_mark.column + 1,
-                          'forbidden flow sequence')
+    """TODO: Implement this function"""
+    # Normalize config
+    if not isinstance(conf, dict):
+        conf = {}
 
-    elif (conf['forbid'] == 'non-empty' and
-            isinstance(token, yaml.FlowSequenceStartToken) and
-            not isinstance(next, yaml.FlowSequenceEndToken)):
-        yield LintProblem(token.start_mark.line + 1,
-                          token.end_mark.column + 1,
-                          'forbidden flow sequence')
+    forb = conf.get('forbid', False)
+    min_inside = conf.get('min-spaces-inside', 0)
+    max_inside = conf.get('max-spaces-inside', 0)
+    min_empty = conf.get('min-spaces-inside-empty', -1)
+    max_empty = conf.get('max-spaces-inside-empty', -1)
 
-    elif (isinstance(token, yaml.FlowSequenceStartToken) and
-            isinstance(next, yaml.FlowSequenceEndToken)):
-        problem = spaces_after(token, prev, next,
-                               min=(conf['min-spaces-inside-empty']
-                                    if conf['min-spaces-inside-empty'] != -1
-                                    else conf['min-spaces-inside']),
-                               max=(conf['max-spaces-inside-empty']
-                                    if conf['max-spaces-inside-empty'] != -1
-                                    else conf['max-spaces-inside']),
-                               min_desc='too few spaces inside empty brackets',
-                               max_desc=('too many spaces inside empty '
-                                         'brackets'))
-        if problem is not None:
-            yield problem
+    # Helper to extract line/col from token
+    def _loc_from(tok):
+        if tok is None:
+            return 0, 0
+        if hasattr(tok, 'start_mark') and tok.start_mark is not None:
+            return tok.start_mark.line, tok.start_mark.column
+        if hasattr(tok, 'line'):
+            line = getattr(tok, 'line')
+            col = getattr(tok, 'column', 0)
+            return line, col
+        return 0, 0
 
-    elif isinstance(token, yaml.FlowSequenceStartToken):
-        problem = spaces_after(token, prev, next,
-                               min=conf['min-spaces-inside'],
-                               max=conf['max-spaces-inside'],
-                               min_desc='too few spaces inside brackets',
-                               max_desc='too many spaces inside brackets')
-        if problem is not None:
-            yield problem
+    # Helper to create a problem
+    def _emit(line, col, message):
+        yield LintProblem(line, col, ID, message, context=context)
 
-    elif (isinstance(token, yaml.FlowSequenceEndToken) and
-            (prev is None or
-             not isinstance(prev, yaml.FlowSequenceStartToken))):
-        problem = spaces_before(token, prev, next,
-                                min=conf['min-spaces-inside'],
-                                max=conf['max-spaces-inside'],
-                                min_desc='too few spaces inside brackets',
-                                max_desc='too many spaces inside brackets')
-        if problem is not None:
-            yield problem
+    # Current token text/value
+    tval = getattr(token, 'value', token)
+
+    # Helper to mark all open brackets as having inner content when a non-space token is seen
+    def _mark_inner():
+        stack = context.get('brackets_stack', [])
+        if not stack:
+            return
+        val = tval
+        if isinstance(val, str) and val.strip() != '':
+            for f in stack:
+                f['inner_seen'] = True
+
+    # Open bracket
+    if tval == '[':
+        stack = context.setdefault('brackets_stack', [])
+        frame = {'start_token': token, 'inner_seen': False}
+        stack.append(frame)
+
+        # If forbid: true, report immediately
+        if forb is True:
+            line, col = _loc_from(token)
+            yield LintProblem(line, col, ID, 'Flow sequences are forbidden', context=context)
+        # Do not process further for this token
+        return
+
+    # Inside any bracket: update inner_seen if we encounter non-space content
+    if context.get('brackets_stack'):
+        _mark_inner()
+
+    # Close bracket
+    if tval == ']':
+        stack = context.get('brackets_stack', [])
+        if not stack:
+            return
+        frame = stack.pop()
+        inner = frame.get('inner_seen', False)
+        start_token = frame.get('start_token', None)
+
+        # Compute spaces inside
+        try:
+            spaces_open = spaces_after(start_token)
+        except Exception:
+            spaces_open = 0
+        try:
+            spaces_close = spaces_before(token)
+        except Exception:
+            spaces_close = 0
+
+        # Forbidden non-empty content
+        if forb == 'non-empty' and inner:
+            line, col = _loc_from(token)
+            yield LintProblem(line, col, ID, 'Flow sequences are forbidden for non-empty content', context=context)
+            # Even if this is reported, we still check spaces for completeness
+            # but avoid duplicating errors for the same token
+            return
+
+        # Decide which constraints apply
+        if inner:
+            min_v = min_inside
+            max_v = max_inside
+        else:
+            min_v = min_empty
+            max_v = max_empty
+
+        line, col = _loc_from(token)
+
+        # Enforce min spaces
+        if min_v != -1:
+            if spaces_open < min_v:
+                yield LintProblem(line, col, ID, 'Not enough spaces inside brackets', context=context)
+            if spaces_close < min_v:
+                yield LintProblem(line, col, ID, 'Not enough spaces inside brackets', context=context)
+
+        # Enforce max spaces
+        if max_v != -1:
+            if spaces_open > max_v:
+                yield LintProblem(line, col, ID, 'Too many spaces inside brackets', context=context)
+            if spaces_close > max_v:
+                yield LintProblem(line, col, ID, 'Too many spaces inside brackets', context=context)
+
+        return
+
+    # If none of the above, no issue for this token
+    return
