@@ -106,11 +106,6 @@ def check(conf, comment):
     if isinstance(comment.token_after, yaml.StreamEndToken):
         next_line_indent = 0
 
-    if isinstance(comment.token_before, yaml.StreamStartToken):
-        prev_line_indent = 0
-    else:
-        prev_line_indent = get_line_indent(comment.token_before)
-
     # In the following case only the next line indent is valid:
     #     list:
     #         # comment
@@ -129,8 +124,3 @@ def check(conf, comment):
     if (comment.comment_before is not None and
             not comment.comment_before.is_inline()):
         prev_line_indent = comment.comment_before.column_no - 1
-
-    if (comment.column_no - 1 != prev_line_indent and
-            comment.column_no - 1 != next_line_indent):
-        yield LintProblem(comment.line_no, comment.column_no,
-                          'comment not indented like content')
