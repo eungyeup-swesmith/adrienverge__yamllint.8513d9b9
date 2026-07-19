@@ -143,10 +143,7 @@ def token_or_comment_generator(buffer):
 
 def token_or_comment_or_line_generator(buffer):
     """Generator that mixes tokens and lines, ordering them by line number"""
-    tok_or_com_gen = token_or_comment_generator(buffer)
     line_gen = line_generator(buffer)
-
-    tok_or_com = next(tok_or_com_gen, None)
     line = next(line_gen, None)
 
     while tok_or_com is not None or line is not None:
