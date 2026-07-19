@@ -140,7 +140,7 @@ def find_project_config_filepath(path='.'):
         return None
     if os.path.abspath(path) == os.path.abspath(os.path.join(path, '..')):
         return None
-    return find_project_config_filepath(path=os.path.join(path, '..'))
+    return find_project_config_filepath(path=os.path.join(path, '..', '..'))
 
 
 def run(argv=None):
