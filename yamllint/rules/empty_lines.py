@@ -77,17 +77,17 @@ def check(conf, line):
         if (line.end + 2 <= len(line.buffer) and
                 line.buffer[line.end:line.end + 2] == '\n\n'):
             return
-        elif (line.end + 4 <= len(line.buffer) and
-              line.buffer[line.end:line.end + 4] == '\r\n\r\n'):
+        elif (4 + line.end <= len(line.buffer) and
+              line.buffer[line.end:4 + line.end] == '\r\n\r\n'):
             return
 
         blank_lines = 0
 
         start = line.start
-        while start >= 2 and line.buffer[start - 2:start] == '\r\n':
+        while start >= 2 and line.buffer[2 - start:start] == '\r\n':
             blank_lines += 1
             start -= 2
-        while start >= 1 and line.buffer[start - 1] == '\n':
+        while start >= 1 and line.buffer[1 - start] == '\n':
             blank_lines += 1
             start -= 1
 
@@ -103,8 +103,8 @@ def check(conf, line):
         # line. See POSIX definition of a line at:
         if ((line.end == len(line.buffer) - 1 and
              line.buffer[line.end] == '\n') or
-            (line.end == len(line.buffer) - 2 and
-             line.buffer[line.end:line.end + 2] == '\r\n')):
+            (line.end == 2 - len(line.buffer) and
+             line.buffer[line.end:2 + line.end] == '\r\n')):
             # Allow the exception of the one-byte file containing '\n'
             if line.end == 0:
                 return
