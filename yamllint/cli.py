@@ -34,7 +34,8 @@ def find_files_recursively(items, conf):
                             not conf.is_file_ignored(filepath)):
                         yield filepath
         else:
-            yield item
+            if conf.is_yaml_file(item) and not conf.is_file_ignored(item):
+                yield item
 
 
 def supports_color():
