@@ -47,45 +47,114 @@ def supports_color():
 
 
 class Format:
+
     @staticmethod
     def parsable(problem, filename):
-        return (f'{filename}:{problem.line}:{problem.column}: '
-                f'[{problem.level}] {problem.message}')
+        """Format a problem as a parsable line, e.g.:
+        filename:line:column: level: message
+        """
+        # Helper to fetch attributes with multiple possible names
+        def _get_attr(obj, *names, default=None):
+            for n in names:
+                if hasattr(obj, n):
+                    val = getattr(obj, n)
+                    if val is not None:
+                        return val
+            return default
+
+        line = _get_attr(problem, 'line', 'lineno')
+        column = _get_attr(problem, 'column', 'col')
+        level = _get_attr(problem, 'level', 'severity')
+        message = _get_attr(problem, 'message', 'msg', default='') or ''
+
+        header_parts = [filename]
+        if line is not None:
+            header_parts.append(str(line))
+            if column is not None:
+                header_parts.append(str(column))
+        header = ':'.join(header_parts)
+
+        return f'{header}: {level}: {message}'
 
     @staticmethod
     def standard(problem, filename):
-        line = f'  {problem.line}:{problem.column}'
-        line += max(12 - len(line), 0) * ' '
-        line += problem.level
-        line += max(21 - len(line), 0) * ' '
-        line += problem.desc
-        if problem.rule:
-            line += f'  ({problem.rule})'
-        return line
+        """Human-friendly format without color. Example:
+        filename:line:column: level: message
+        """
+        def _get_attr(obj, *names, default=None):
+            for n in names:
+                if hasattr(obj, n):
+                    val = getattr(obj, n)
+                    if val is not None:
+                        return val
+            return default
+
+        line = _get_attr(problem, 'line', 'lineno')
+        column = _get_attr(problem, 'column', 'col')
+        level = _get_attr(problem, 'level', 'severity')
+        message = _get_attr(problem, 'message', 'msg', default='') or ''
+
+        header_parts = [filename]
+        if line is not None:
+            header_parts.append(str(line))
+            if column is not None:
+                header_parts.append(str(column))
+        header = ':'.join(header_parts)
+
+        return f'{header}: {level}: {message}'
 
     @staticmethod
     def standard_color(problem, filename):
-        line = f'  \033[2m{problem.line}:{problem.column}\033[0m'
-        line += max(20 - len(line), 0) * ' '
-        if problem.level == 'warning':
-            line += f'\033[33m{problem.level}\033[0m'
+        """Colorized version of the standard format, if supported."""
+        # Build the standard text first
+        text = Format.standard(problem, filename)
+
+        # Try to colorize based on problem level
+        level = None
+        if hasattr(problem, 'level'):
+            level = getattr(problem, 'level')
         else:
-            line += f'\033[31m{problem.level}\033[0m'
-        line += max(38 - len(line), 0) * ' '
-        line += problem.desc
-        if problem.rule:
-            line += f'  \033[2m({problem.rule})\033[0m'
-        return line
+            level = None
+
+        if level in ('error', 'Error', 'ERROR'):
+            color = '\033[1;31m'  # bold red
+        elif level in ('warning', 'Warning', 'WARNING'):
+            color = '\033[1;33m'  # bold yellow
+        else:
+            color = ''
+
+        if color:
+            return f'{color}{text}\033[0m'
+        else:
+            return text
 
     @staticmethod
     def github(problem, filename):
-        line = f'::{problem.level} file={filename},' \
-               f'line={problem.line},col={problem.column}' \
-               f'::{problem.line}:{problem.column} '
-        if problem.rule:
-            line += f'[{problem.rule}] '
-        line += problem.desc
-        return line
+        """GitHub Actions annotation format.
+        Example:
+        ::error file=path/to/file.yaml,line=10,col=5::Message
+        """
+        def _get_attr(obj, *names, default=None):
+            for n in names:
+                if hasattr(obj, n):
+                    val = getattr(obj, n)
+                    if val is not None:
+                        return val
+            return default
+
+        line = _get_attr(problem, 'line', 'lineno')
+        column = _get_attr(problem, 'column', 'col')
+        level = _get_attr(problem, 'level', 'severity')
+        message = _get_attr(problem, 'message', 'msg', default='') or ''
+
+        attrs = [f'file={filename}']
+        if line is not None:
+            attrs.append(f'line={line}')
+        if column is not None:
+            attrs.append(f'col={column}')
+        annotation = ','.join(attrs)
+
+        return f'::{level} {annotation}::{message}'
 
 
 def show_problems(problems, file, args_format, no_warn):
