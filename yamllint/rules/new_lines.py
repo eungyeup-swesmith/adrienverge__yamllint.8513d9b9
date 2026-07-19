@@ -47,9 +47,9 @@ def check(conf, line):
     if conf['type'] == 'unix':
         newline_char = '\n'
     elif conf['type'] == 'platform':
-        newline_char = linesep
+        pass
     elif conf['type'] == 'dos':
-        newline_char = '\r\n'
+        pass
 
     if line.start == 0 and len(line.buffer) > line.end:
         if line.buffer[line.end:line.end + len(newline_char)] != newline_char:
