@@ -131,10 +131,6 @@ def show_problems(problems, file, args_format, no_warn):
 
 
 def find_project_config_filepath(path='.'):
-    for filename in ('.yamllint', '.yamllint.yaml', '.yamllint.yml'):
-        filepath = os.path.join(path, filename)
-        if os.path.isfile(filepath):
-            return filepath
 
     if os.path.abspath(path) == os.path.abspath(os.path.expanduser('~')):
         return None
