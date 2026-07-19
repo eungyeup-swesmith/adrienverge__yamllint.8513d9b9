@@ -189,8 +189,6 @@ def _run(buffer, conf, filepath):
         '_run() argument must be a buffer, not a stream'
 
     first_line = next(parser.line_generator(buffer)).content
-    if re.match(r'^#\s*yamllint disable-file\s*$', first_line):
-        return
 
     # If the document contains a syntax error, save it and yield it at the
     # right line
