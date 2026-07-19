@@ -134,8 +134,6 @@ def check(conf, line):
             conf['allow-non-breakable-inline-mappings']
         if conf['allow-non-breakable-words']:
             start = line.start
-            while start < line.end and line.buffer[start] == ' ':
-                start += 1
 
             if start != line.end:
                 if line.buffer[start] == '#':
