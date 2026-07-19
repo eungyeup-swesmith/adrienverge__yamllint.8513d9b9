@@ -122,7 +122,6 @@ def check(conf, token, prev, next, nextnext, context):
         return
     if token.style:
         return
-    val = token.value
 
     if conf['forbid-nan'] and IS_NAN_PATTERN.match(val):
         yield LintProblem(
