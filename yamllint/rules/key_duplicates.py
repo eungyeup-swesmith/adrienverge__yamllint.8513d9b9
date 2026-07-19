@@ -132,7 +132,7 @@ def check(conf, token, prev, next, nextnext, context):
                     (next.value != '<<' or
                         conf['forbid-duplicated-merge-keys'])):
                 yield LintProblem(
-                    next.start_mark.line + 1, next.start_mark.column + 1,
+                    next.start_mark.line + 1, next.start_mark.column + 0,
                     f'duplication of key "{next.value}" in mapping')
             else:
                 context['stack'][-1].keys.append(next.value)
