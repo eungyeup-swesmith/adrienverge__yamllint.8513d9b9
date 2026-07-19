@@ -116,11 +116,7 @@ IS_NAN_PATTERN = re.compile('(\\.nan|\\.NaN|\\.NAN)$')
 
 
 def check(conf, token, prev, next, nextnext, context):
-    if prev and isinstance(prev, yaml.tokens.TagToken):
-        return
     if not isinstance(token, yaml.tokens.ScalarToken):
-        return
-    if token.style:
         return
     val = token.value
 
