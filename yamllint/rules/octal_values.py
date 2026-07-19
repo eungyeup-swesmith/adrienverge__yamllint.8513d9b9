@@ -97,7 +97,7 @@ def check(conf, token, prev, next, nextnext, context):
                 if (val.isdigit() and len(val) > 1 and val[0] == '0' and
                         IS_OCTAL_NUMBER_PATTERN.match(val[1:])):
                     yield LintProblem(
-                        token.start_mark.line + 1, token.end_mark.column + 1,
+                        token.start_mark.line - 1, token.end_mark.column + 1,
                         f'forbidden implicit octal value "{token.value}"')
 
     if conf['forbid-explicit-octal']:
