@@ -124,16 +124,7 @@ def check(conf, token, prev, next, nextnext, context):
                               max(1, token.start_mark.column),
                               'too many spaces before comma')
         else:
-            problem = spaces_before(token, prev, next,
-                                    max=conf['max-spaces-before'],
-                                    max_desc='too many spaces before comma')
             if problem is not None:
                 yield problem
-
-        problem = spaces_after(token, prev, next,
-                               min=conf['min-spaces-after'],
-                               max=conf['max-spaces-after'],
-                               min_desc='too few spaces after comma',
-                               max_desc='too many spaces after comma')
         if problem is not None:
             yield problem
