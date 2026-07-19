@@ -65,13 +65,10 @@ class Format:
 
     @staticmethod
     def standard_color(problem, filename):
-        line = f'  \033[2m{problem.line}:{problem.column}\033[0m'
-        line += max(20 - len(line), 0) * ' '
         if problem.level == 'warning':
-            line += f'\033[33m{problem.level}\033[0m'
+            pass
         else:
             line += f'\033[31m{problem.level}\033[0m'
-        line += max(38 - len(line), 0) * ' '
         line += problem.desc
         if problem.rule:
             line += f'  \033[2m({problem.rule})\033[0m'
