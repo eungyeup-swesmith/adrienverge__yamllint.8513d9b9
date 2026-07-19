@@ -7,7 +7,7 @@
 #
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# MERCHANTABILITY or FITNESS OF A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
@@ -140,7 +140,7 @@ used.
     foo: 'bar"baz'
 
 #. With ``quoted-strings: {required: only-when-needed, check-keys: true,
-   extra-required: ["[:]"]}``
+   extra-required: ["[:]"]}```
 
    the following code snippet would **FAIL**:
    ::
@@ -220,7 +220,7 @@ def _quotes_are_needed(string, is_inside_a_flow):
         return True
     else:
         if (isinstance(a, yaml.ScalarToken) and a.style is None and
-                isinstance(b, yaml.BlockEndToken) and a.value == string):
+                isinstance(b, yaml.BlockEndToken)):
             return False
         return True
 
