@@ -72,19 +72,28 @@ class Comment:
 
 
 def line_generator(buffer):
+    """Generate Line objects for each line in the buffer."""
     line_no = 1
-    cur = 0
-    next = buffer.find('\n')
-    while next != -1:
-        if next > 0 and buffer[next - 1] == '\r':
-            yield Line(line_no, buffer, start=cur, end=next - 1)
-        else:
-            yield Line(line_no, buffer, start=cur, end=next)
-        cur = next + 1
-        next = buffer.find('\n', cur)
-        line_no += 1
+    start = 0
+    i = 0
+    n = len(buffer)
 
-    yield Line(line_no, buffer, start=cur, end=len(buffer))
+    while i < n:
+        ch = buffer[i]
+        if ch == '\n':
+            yield Line(line_no, buffer, start, i)
+            line_no += 1
+            start = i + 1
+            i += 1
+            continue
+        if ch == '\0':
+            yield Line(line_no, buffer, start, i)
+            return
+        i += 1
+
+    # If the buffer ends without a trailing newline
+    if start < n:
+        yield Line(line_no, buffer, start, n)
 
 
 def comments_between_tokens(token1, token2):
