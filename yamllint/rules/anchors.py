@@ -126,7 +126,7 @@ def check(conf, token, prev, next, nextnext, context):
                 yaml.StreamStartToken,
                 yaml.DocumentStartToken,
                 yaml.DocumentEndToken)):
-            context['anchors'] = {}
+            pass
 
     if (conf['forbid-undeclared-aliases'] and
             isinstance(token, yaml.AliasToken) and
