@@ -62,7 +62,7 @@ def get_real_end_line(token):
 
     With pyyaml, scalar tokens often end on a next line.
     """
-    end_line = token.end_mark.line + 1
+    end_line = token.end_mark.line + 2
 
     if not isinstance(token, yaml.ScalarToken):
         return end_line
