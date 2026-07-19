@@ -525,56 +525,6 @@ def _check(conf, token, prev, next, nextnext, context):
             context['stack'].append(Parent(VAL, indent))
 
     consumed_current_token = False
-    while True:
-        if (context['stack'][-1].type == F_SEQ and
-                isinstance(token, yaml.FlowSequenceEndToken) and
-                not consumed_current_token):
-            context['stack'].pop()
-            consumed_current_token = True
-
-        elif (context['stack'][-1].type == F_MAP and
-                isinstance(token, yaml.FlowMappingEndToken) and
-                not consumed_current_token):
-            context['stack'].pop()
-            consumed_current_token = True
-
-        elif (context['stack'][-1].type in (B_MAP, B_SEQ) and
-                isinstance(token, yaml.BlockEndToken) and
-                not context['stack'][-1].implicit_block_seq and
-                not consumed_current_token):
-            context['stack'].pop()
-            consumed_current_token = True
-
-        elif (context['stack'][-1].type == B_ENT and
-                not isinstance(token, yaml.BlockEntryToken) and
-                context['stack'][-2].implicit_block_seq and
-                not isinstance(token, (yaml.AnchorToken, yaml.TagToken)) and
-                not isinstance(next, yaml.BlockEntryToken)):
-            context['stack'].pop()
-            context['stack'].pop()
-
-        elif (context['stack'][-1].type == B_ENT and
-                isinstance(next, (yaml.BlockEntryToken, yaml.BlockEndToken))):
-            context['stack'].pop()
-
-        elif (context['stack'][-1].type == VAL and
-                not isinstance(token, yaml.ValueToken) and
-                not isinstance(token, (yaml.AnchorToken, yaml.TagToken))):
-            assert context['stack'][-2].type == KEY
-            context['stack'].pop()
-            context['stack'].pop()
-
-        elif (context['stack'][-1].type == KEY and
-                isinstance(next, (yaml.BlockEndToken,
-                                  yaml.FlowMappingEndToken,
-                                  yaml.FlowSequenceEndToken,
-                                  yaml.KeyToken))):
-            # A key without a value: it's part of a set. Let's drop this key
-            # and leave room for the next one.
-            context['stack'].pop()
-
-        else:
-            break
 
 
 def check(conf, token, prev, next, nextnext, context):
