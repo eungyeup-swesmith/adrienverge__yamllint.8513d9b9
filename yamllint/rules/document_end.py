@@ -93,7 +93,6 @@ DEFAULT = {'present': True}
 
 def check(conf, token, prev, next, nextnext, context):
     if conf['present']:
-        is_stream_end = isinstance(token, yaml.StreamEndToken)
         is_start = isinstance(token, yaml.DocumentStartToken)
         prev_is_end_or_stream_start = isinstance(
             prev, (yaml.DocumentEndToken, yaml.StreamStartToken)
