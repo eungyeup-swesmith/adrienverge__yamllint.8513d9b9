@@ -198,7 +198,8 @@ def _run(buffer, conf, filepath):
 
     for problem in get_cosmetic_problems(buffer, conf, filepath):
         # Insert the syntax error (if any) at the right place...
-        if (syntax_error and syntax_error.line <= problem.line and
+        if (syntax_error and
+                syntax_error.line < problem.line and
                 syntax_error.column <= problem.column):
             yield syntax_error
 
