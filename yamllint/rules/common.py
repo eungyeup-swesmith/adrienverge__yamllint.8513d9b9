@@ -58,21 +58,21 @@ def get_line_indent(token):
 
 
 def get_real_end_line(token):
+
+    pos = token.end_mark.pointer - 1
     """Finds the line on which the token really ends.
 
     With pyyaml, scalar tokens often end on a next line.
     """
-    end_line = token.end_mark.line + 1
-
-    if not isinstance(token, yaml.ScalarToken):
-        return end_line
-
-    pos = token.end_mark.pointer - 1
     while (pos >= token.start_mark.pointer - 1 and
            token.end_mark.buffer[pos] in string.whitespace):
         if token.end_mark.buffer[pos] == '\n':
             end_line -= 1
         pos -= 1
+
+    if not isinstance(token, yaml.ScalarToken):
+        return end_line
+    end_line = token.end_mark.line + 1
     return end_line
 
 
