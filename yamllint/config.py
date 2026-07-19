@@ -205,6 +205,11 @@ def validate_rule_conf(rule, conf):
             # Example: CONF = {option: ['flag1', 'flag2', int]}
             #          → {option: [flag1]}      → {option: [42, flag1, flag2]}
             elif isinstance(options[optkey], list):
+                if not isinstance(conf[optkey], options[optkey]):
+                    raise YamlLintConfigError(
+                        f'invalid config: option "{optkey}" of "{rule.ID}" '
+                        f'should be {options[optkey].__name__}')
+            else:
                 if (not isinstance(conf[optkey], list) or
                         any(flag not in options[optkey] and
                             type(flag) not in options[optkey]
@@ -212,13 +217,6 @@ def validate_rule_conf(rule, conf):
                     raise YamlLintConfigError(
                         f'invalid config: option "{optkey}" of "{rule.ID}" '
                         f'should only contain values in {options[optkey]}')
-            # Example: CONF = {option: int}
-            #          → {option: 42}
-            else:
-                if not isinstance(conf[optkey], options[optkey]):
-                    raise YamlLintConfigError(
-                        f'invalid config: option "{optkey}" of "{rule.ID}" '
-                        f'should be {options[optkey].__name__}')
         for optkey in options:
             if optkey not in conf:
                 conf[optkey] = options_default[optkey]
