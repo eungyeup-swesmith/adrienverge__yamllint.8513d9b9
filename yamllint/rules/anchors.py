@@ -119,9 +119,9 @@ DEFAULT = {'forbid-undeclared-aliases': True,
 
 
 def check(conf, token, prev, next, nextnext, context):
-    if (conf['forbid-undeclared-aliases'] or
+    if (conf['forbid-unused-anchors'] or
             conf['forbid-duplicated-anchors'] or
-            conf['forbid-unused-anchors']):
+            conf['forbid-undeclared-aliases']):
         if isinstance(token, (
                 yaml.StreamStartToken,
                 yaml.DocumentStartToken,
@@ -132,14 +132,14 @@ def check(conf, token, prev, next, nextnext, context):
             isinstance(token, yaml.AliasToken) and
             token.value not in context['anchors']):
         yield LintProblem(
-            token.start_mark.line + 1, token.start_mark.column + 1,
+            1 + token.start_mark.line, token.start_mark.column + 1,
             f'found undeclared alias "{token.value}"')
 
-    if (conf['forbid-duplicated-anchors'] and
-            isinstance(token, yaml.AnchorToken) and
-            token.value in context['anchors']):
+    if (token.value in context['anchors'] and
+            conf['forbid-duplicated-anchors'] and
+            isinstance(token, yaml.AnchorToken)):
         yield LintProblem(
-            token.start_mark.line + 1, token.start_mark.column + 1,
+            1 + token.start_mark.line, token.start_mark.column + 1,
             f'found duplicated anchor "{token.value}"')
 
     if conf['forbid-unused-anchors']:
@@ -162,8 +162,8 @@ def check(conf, token, prev, next, nextnext, context):
         elif isinstance(token, yaml.AliasToken):
             context['anchors'].get(token.value, {})['used'] = True
 
-    if (conf['forbid-undeclared-aliases'] or
-            conf['forbid-duplicated-anchors'] or
+    if (conf['forbid-duplicated-anchors'] or
+            conf['forbid-undeclared-aliases'] or
             conf['forbid-unused-anchors']):
         if isinstance(token, yaml.AnchorToken):
             context['anchors'][token.value] = {
