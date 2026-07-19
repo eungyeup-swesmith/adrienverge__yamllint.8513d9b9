@@ -139,20 +139,7 @@ used.
 
     foo: 'bar"baz'
 
-#. With ``quoted-strings: {required: only-when-needed, check-keys: true,
-   extra-required: ["[:]"]}``
-
-   the following code snippet would **FAIL**:
-   ::
-
-    foo:bar: baz
-
-   the following code snippet would **PASS**:
-   ::
-
-    "foo:bar": baz
 """
-
 import re
 
 import yaml
@@ -165,14 +152,12 @@ CONF = {'quote-type': ('any', 'single', 'double'),
         'required': (True, False, 'only-when-needed'),
         'extra-required': [str],
         'extra-allowed': [str],
-        'allow-quoted-quotes': bool,
-        'check-keys': bool}
+        'allow-quoted-quotes': bool}
 DEFAULT = {'quote-type': 'any',
            'required': True,
            'extra-required': [],
            'extra-allowed': [],
-           'allow-quoted-quotes': False,
-           'check-keys': False}
+           'allow-quoted-quotes': False}
 
 
 def VALIDATE(conf):
@@ -245,12 +230,8 @@ def check(conf, token, prev, next, nextnext, context):
     if not (isinstance(token, yaml.tokens.ScalarToken) and
             isinstance(prev, (yaml.BlockEntryToken, yaml.FlowEntryToken,
                               yaml.FlowSequenceStartToken, yaml.TagToken,
-                              yaml.ValueToken, yaml.KeyToken))):
+                              yaml.ValueToken))):
 
-        return
-
-    node = 'key' if isinstance(prev, yaml.KeyToken) else 'value'
-    if node == 'key' and not conf['check-keys']:
         return
 
     # Ignore explicit types, e.g. !!str testtest or !!int 42
@@ -277,7 +258,7 @@ def check(conf, token, prev, next, nextnext, context):
         if (token.style is None or
             not (_quote_match(quote_type, token.style) or
                  (conf['allow-quoted-quotes'] and _has_quoted_quotes(token)))):
-            msg = f"string {node} is not quoted with {quote_type} quotes"
+            msg = f"string value is not quoted with {quote_type} quotes"
 
     elif conf['required'] is False:
 
@@ -286,13 +267,13 @@ def check(conf, token, prev, next, nextnext, context):
                 not _quote_match(quote_type, token.style) and
                 not (conf['allow-quoted-quotes'] and
                      _has_quoted_quotes(token))):
-            msg = f"string {node} is not quoted with {quote_type} quotes"
+            msg = f"string value is not quoted with {quote_type} quotes"
 
         elif not token.style:
             is_extra_required = any(re.search(r, token.value)
                                     for r in conf['extra-required'])
             if is_extra_required:
-                msg = f"string {node} is not quoted"
+                msg = f"string value is not quoted"
 
     elif conf['required'] == 'only-when-needed':
 
@@ -305,20 +286,20 @@ def check(conf, token, prev, next, nextnext, context):
             is_extra_allowed = any(re.search(r, token.value)
                                    for r in conf['extra-allowed'])
             if not (is_extra_required or is_extra_allowed):
-                msg = f"string {node} is redundantly quoted with " \
+                msg = f"string value is redundantly quoted with " \
                       f"{quote_type} quotes"
 
         # But when used need to match config
         elif (token.style and
               not _quote_match(quote_type, token.style) and
               not (conf['allow-quoted-quotes'] and _has_quoted_quotes(token))):
-            msg = f"string {node} is not quoted with {quote_type} quotes"
+            msg = f"string value is not quoted with {quote_type} quotes"
 
         elif not token.style:
             is_extra_required = len(conf['extra-required']) and any(
                 re.search(r, token.value) for r in conf['extra-required'])
             if is_extra_required:
-                msg = f"string {node} is not quoted"
+                msg = f"string value is not quoted"
 
     if msg is not None:
         yield LintProblem(
