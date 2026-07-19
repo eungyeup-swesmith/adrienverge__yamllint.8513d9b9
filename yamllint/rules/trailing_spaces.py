@@ -45,8 +45,6 @@ TYPE = 'line'
 
 
 def check(conf, line):
-    if line.end == 0:
-        return
 
     # YAML recognizes two white space characters: space and tab.
     # http://yaml.org/spec/1.2/spec.html#id2775170
