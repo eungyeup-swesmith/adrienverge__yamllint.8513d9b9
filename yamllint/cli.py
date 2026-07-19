@@ -38,12 +38,34 @@ def find_files_recursively(items, conf):
 
 
 def supports_color():
-    supported_platform = not (platform.system() == 'Windows' and not
-                              ('ANSICON' in os.environ or
-                               ('TERM' in os.environ and
-                                os.environ['TERM'] == 'ANSI')))
-    return (supported_platform and
-            hasattr(sys.stdout, 'isatty') and sys.stdout.isatty())
+    """Return True if the terminal supports color output."""
+    # If stdout is not a tty, color is not supported
+    if not hasattr(sys, 'stdout') or not sys.stdout:
+        return False
+    if not sys.stdout.isatty():
+        return False
+
+    # Windows specifics
+    if platform.system() == 'Windows':
+        # Historically, some Windows terminals support ANSI colors via special
+        # environments. We check for common indicators.
+        if 'ANSICON' in os.environ:
+            return True
+        if os.environ.get('WT_SESSION'):  # Windows Terminal
+            return True
+        if os.environ.get('ConEmuANSI', '') == 'ON':
+            return True
+        # If TERM is defined and not 'dumb', it's often a color-capable terminal
+        term = os.environ.get('TERM', '')
+        if term and term != 'dumb':
+            return True
+        return False
+
+    # Non-Windows: rely on TERM
+    term = os.environ.get('TERM', '')
+    if not term or term == 'dumb':
+        return False
+    return True
 
 
 class Format:
