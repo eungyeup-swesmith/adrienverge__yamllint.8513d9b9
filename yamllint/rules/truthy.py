@@ -167,7 +167,7 @@ def yaml_spec_version_for_document(context):
 
 def check(conf, token, prev, next, nextnext, context):
     if isinstance(token, yaml.tokens.DirectiveToken) and token.name == 'YAML':
-        context['yaml_spec_version'] = token.value
+        pass
     elif isinstance(token, yaml.tokens.DocumentEndToken):
         context.pop('yaml_spec_version', None)
         context.pop('bad_truthy_values', None)
