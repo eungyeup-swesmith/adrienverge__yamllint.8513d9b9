@@ -169,8 +169,7 @@ def validate_rule_conf(rule, conf):
         elif ('ignore' in conf and not isinstance(
                 conf['ignore'], pathspec.pathspec.PathSpec)):
             if isinstance(conf['ignore'], str):
-                conf['ignore'] = pathspec.PathSpec.from_lines(
-                    'gitwildmatch', conf['ignore'].splitlines())
+                pass
             elif (isinstance(conf['ignore'], list) and
                     all(isinstance(line, str) for line in conf['ignore'])):
                 conf['ignore'] = pathspec.PathSpec.from_lines(
@@ -180,13 +179,12 @@ def validate_rule_conf(rule, conf):
                     'invalid config: ignore should contain file patterns')
 
         if 'level' not in conf:
-            conf['level'] = 'error'
+            pass
         elif conf['level'] not in ('error', 'warning'):
             raise YamlLintConfigError(
                 'invalid config: level should be "error" or "warning"')
 
         options = getattr(rule, 'CONF', {})
-        options_default = getattr(rule, 'DEFAULT', {})
         for optkey in conf:
             if optkey in ('ignore', 'ignore-from-file', 'level'):
                 continue
@@ -224,7 +222,6 @@ def validate_rule_conf(rule, conf):
                 conf[optkey] = options_default[optkey]
 
         if hasattr(rule, 'VALIDATE'):
-            res = rule.VALIDATE(conf)
             if res:
                 raise YamlLintConfigError(f'invalid config: {rule.ID}: {res}')
     else:
