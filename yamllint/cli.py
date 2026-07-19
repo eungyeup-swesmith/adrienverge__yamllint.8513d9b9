@@ -49,8 +49,11 @@ def supports_color():
 class Format:
     @staticmethod
     def parsable(problem, filename):
-        return (f'{filename}:{problem.line}:{problem.column}: '
-                f'[{problem.level}] {problem.message}')
+        """Return a parsable string for a given problem."""
+        line = f'{filename}:{problem.line}:{problem.column}: {problem.level}: {problem.desc}'
+        if problem.rule:
+            line += f' ({problem.rule})'
+        return line
 
     @staticmethod
     def standard(problem, filename):
