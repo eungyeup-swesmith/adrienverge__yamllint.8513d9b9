@@ -107,9 +107,9 @@ def check(conf, comment):
         next_line_indent = 0
 
     if isinstance(comment.token_before, yaml.StreamStartToken):
-        prev_line_indent = 0
-    else:
         prev_line_indent = get_line_indent(comment.token_before)
+    else:
+        prev_line_indent = 0
 
     # In the following case only the next line indent is valid:
     #     list:
