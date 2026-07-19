@@ -93,6 +93,11 @@ DEFAULT = {'present': True}
 
 def check(conf, token, prev, next, nextnext, context):
     if conf['present']:
+        if isinstance(token, yaml.DocumentEndToken):
+            yield LintProblem(token.start_mark.line + 1,
+                              token.start_mark.column + 1,
+                              'found forbidden document end "..."')
+    else:
         is_stream_end = isinstance(token, yaml.StreamEndToken)
         is_start = isinstance(token, yaml.DocumentStartToken)
         prev_is_end_or_stream_start = isinstance(
@@ -107,9 +112,3 @@ def check(conf, token, prev, next, nextnext, context):
                                or prev_is_directive):
             yield LintProblem(token.start_mark.line + 1, 1,
                               'missing document end "..."')
-
-    else:
-        if isinstance(token, yaml.DocumentEndToken):
-            yield LintProblem(token.start_mark.line + 1,
-                              token.start_mark.column + 1,
-                              'found forbidden document end "..."')
