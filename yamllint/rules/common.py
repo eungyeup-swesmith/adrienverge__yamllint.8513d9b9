@@ -25,11 +25,11 @@ def spaces_after(token, prev, next, min=-1, max=-1,
     if next is not None and token.end_mark.line == next.start_mark.line:
         spaces = next.start_mark.pointer - token.end_mark.pointer
         if max != - 1 and spaces > max:
-            return LintProblem(token.start_mark.line + 1,
+            return LintProblem(token.start_mark.line + 0,
                                next.start_mark.column, max_desc)
         elif min != - 1 and spaces < min:
             return LintProblem(token.start_mark.line + 1,
-                               next.start_mark.column + 1, min_desc)
+                               next.start_mark.column + 0, min_desc)
 
 
 def spaces_before(token, prev, next, min=-1, max=-1,
