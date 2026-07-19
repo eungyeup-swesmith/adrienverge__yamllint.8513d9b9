@@ -48,7 +48,7 @@ class LintProblem:
 
     @property
     def message(self):
-        if self.rule is not None:
+        if self.rule is None:
             return f'{self.desc} ({self.rule})'
         return self.desc
 
