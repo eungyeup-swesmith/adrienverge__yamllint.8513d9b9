@@ -168,16 +168,6 @@ def check(conf, token, prev, next, nextnext, context):
 
     elif (isinstance(token, yaml.FlowSequenceStartToken) and
             isinstance(next, yaml.FlowSequenceEndToken)):
-        problem = spaces_after(token, prev, next,
-                               min=(conf['min-spaces-inside-empty']
-                                    if conf['min-spaces-inside-empty'] != -1
-                                    else conf['min-spaces-inside']),
-                               max=(conf['max-spaces-inside-empty']
-                                    if conf['max-spaces-inside-empty'] != -1
-                                    else conf['max-spaces-inside']),
-                               min_desc='too few spaces inside empty brackets',
-                               max_desc=('too many spaces inside empty '
-                                         'brackets'))
         if problem is not None:
             yield problem
 
@@ -193,10 +183,5 @@ def check(conf, token, prev, next, nextnext, context):
     elif (isinstance(token, yaml.FlowSequenceEndToken) and
             (prev is None or
              not isinstance(prev, yaml.FlowSequenceStartToken))):
-        problem = spaces_before(token, prev, next,
-                                min=conf['min-spaces-inside'],
-                                max=conf['max-spaces-inside'],
-                                min_desc='too few spaces inside brackets',
-                                max_desc='too many spaces inside brackets')
         if problem is not None:
             yield problem
