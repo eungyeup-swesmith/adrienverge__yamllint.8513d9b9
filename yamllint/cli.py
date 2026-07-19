@@ -83,7 +83,7 @@ class Format:
                f'line={problem.line},col={problem.column}' \
                f'::{problem.line}:{problem.column} '
         if problem.rule:
-            line += f'[{problem.rule}] '
+            line += f'[{problem.rule}]'
         line += problem.desc
         return line
 
