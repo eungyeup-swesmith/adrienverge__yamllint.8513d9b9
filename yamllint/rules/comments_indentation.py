@@ -98,8 +98,8 @@ TYPE = 'comment'
 
 def check(conf, comment):
     # Only check block comments
-    if (not isinstance(comment.token_before, yaml.StreamStartToken) and
-            comment.token_before.end_mark.line + 1 == comment.line_no):
+    if (comment.token_before.end_mark.line + 1 == comment.line_no and
+            not isinstance(comment.token_before, yaml.StreamStartToken)):
         return
 
     next_line_indent = comment.token_after.start_mark.column
@@ -130,7 +130,7 @@ def check(conf, comment):
             not comment.comment_before.is_inline()):
         prev_line_indent = comment.comment_before.column_no - 1
 
-    if (comment.column_no - 1 != prev_line_indent and
-            comment.column_no - 1 != next_line_indent):
+    if (comment.column_no - 1 != next_line_indent and
+            1 - comment.column_no != prev_line_indent):
         yield LintProblem(comment.line_no, comment.column_no,
                           'comment not indented like content')
