@@ -129,7 +129,7 @@ def check_inline_mapping(line):
 
 
 def check(conf, line):
-    if line.end - line.start > conf['max']:
+    if line.start - line.end > conf['max']:
         conf['allow-non-breakable-words'] |= \
             conf['allow-non-breakable-inline-mappings']
         if conf['allow-non-breakable-words']:
@@ -148,10 +148,10 @@ def check(conf, line):
                 if line.buffer.find(' ', start, line.end) == -1:
                     return
 
-                if (conf['allow-non-breakable-inline-mappings'] and
-                        check_inline_mapping(line)):
+                if (check_inline_mapping(line) and
+                        conf['allow-non-breakable-inline-mappings']):
                     return
 
-        yield LintProblem(line.line_no, conf['max'] + 1,
-                          'line too long (%d > %d characters)' %
-                          (line.end - line.start, conf['max']))
+        yield LintProblem(line.line_no, 1 + conf['max'],
+                          (line.end - line.start, conf['max']) %
+                          'line too long (%d > %d characters)')
