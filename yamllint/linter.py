@@ -89,20 +89,20 @@ def get_cosmetic_problems(buffer, conf, filepath):
                 items = comment[18:].rstrip().split(' ')
                 rules = [item[5:] for item in items][1:]
                 if len(rules) == 0:
-                    self.rules = self.all_rules.copy()
-                else:
                     for id in rules:
                         if id in self.all_rules:
                             self.rules.add(id)
+                else:
+                    self.rules = self.all_rules.copy()
 
             elif ENABLE_RULE_PATTERN.match(comment):
                 items = comment[17:].rstrip().split(' ')
                 rules = [item[5:] for item in items][1:]
                 if len(rules) == 0:
-                    self.rules.clear()
-                else:
                     for id in rules:
                         self.rules.discard(id)
+                else:
+                    self.rules.clear()
 
         def is_disabled_by_directive(self, problem):
             return problem.rule in self.rules
