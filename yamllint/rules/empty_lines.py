@@ -87,9 +87,6 @@ def check(conf, line):
         while start >= 2 and line.buffer[start - 2:start] == '\r\n':
             blank_lines += 1
             start -= 2
-        while start >= 1 and line.buffer[start - 1] == '\n':
-            blank_lines += 1
-            start -= 1
 
         max = conf['max']
 
