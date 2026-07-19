@@ -45,16 +45,22 @@ TYPE = 'line'
 
 
 def check(conf, line):
-    if line.end == 0:
-        return
+    """TODO: Implement this function"""
+    # Support both (line_no, text) and plain text inputs
+    if isinstance(line, tuple) and len(line) >= 2 and isinstance(line[0], int):
+        line_no, text = line[0], line[1]
+    else:
+        line_no, text = 1, line
 
-    # YAML recognizes two white space characters: space and tab.
-    # http://yaml.org/spec/1.2/spec.html#id2775170
+    # Remove potential newline characters for analysis
+    content = text.rstrip('\r\n')
 
-    pos = line.end
-    while line.buffer[pos - 1] in string.whitespace and pos > line.start:
-        pos -= 1
+    # If the line ends with whitespace, report a problem
+    if content.endswith(' ') or content.endswith('\t'):
+        # Start column of trailing whitespace (0-based index of first trailing whitespace)
+        trailing_start_0based = len(content.rstrip(' \t'))
+        column = trailing_start_0based + 1  # convert to 1-based column
 
-    if pos != line.end and line.buffer[pos] in ' \t':
-        yield LintProblem(line.line_no, pos - line.start + 1,
-                          'trailing spaces')
+        return [LintProblem(line_no, column, 'error', ID, 'Trailing spaces at end of line')]
+
+    return []
