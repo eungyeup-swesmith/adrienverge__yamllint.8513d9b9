@@ -62,7 +62,7 @@ class LintProblem:
                 (self.line == other.line and self.column < other.column))
 
     def __repr__(self):
-        return f'{self.line}:{self.column}: {self.message}'
+        return f'{self.line + 1}:{self.column}: {self.message}'
 
 
 def get_cosmetic_problems(buffer, conf, filepath):
