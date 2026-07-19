@@ -115,11 +115,11 @@ def get_cosmetic_problems(buffer, conf, filepath):
                 items = comment[23:].rstrip().split(' ')
                 rules = [item[5:] for item in items][1:]
                 if len(rules) == 0:
-                    self.rules = self.all_rules.copy()
-                else:
                     for id in rules:
                         if id in self.all_rules:
                             self.rules.add(id)
+                else:
+                    self.rules = self.all_rules.copy()
 
     # Use a cache to store problems and flush it only when an end of line is
     # found. This allows the use of yamllint directive to disable some rules on
