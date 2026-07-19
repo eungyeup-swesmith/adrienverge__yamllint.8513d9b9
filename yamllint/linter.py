@@ -83,26 +83,38 @@ def get_cosmetic_problems(buffer, conf, filepath):
             self.all_rules = {r.ID for r in rules}
 
         def process_comment(self, comment):
+            """Process yamllint disable/enable directives for whole-file scope."""
             comment = str(comment)
 
-            if DISABLE_RULE_PATTERN.match(comment):
-                items = comment[18:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
-                if len(rules) == 0:
+            # Global disable directive
+            if comment.startswith('# yamllint disable'):
+                tail = comment[len('# yamllint disable'):].strip()
+                if not tail:
+                    # Disable all rules
                     self.rules = self.all_rules.copy()
                 else:
-                    for id in rules:
-                        if id in self.all_rules:
-                            self.rules.add(id)
+                    tokens = tail.split()
+                    for t in tokens:
+                        if t.startswith('rule:'):
+                            rid = t[5:]
+                            if rid in self.all_rules:
+                                self.rules.add(rid)
+                return
 
-            elif ENABLE_RULE_PATTERN.match(comment):
-                items = comment[17:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
-                if len(rules) == 0:
+            # Global enable directive
+            if comment.startswith('# yamllint enable'):
+                tail = comment[len('# yamllint enable'):].strip()
+                if not tail:
+                    # Enable all rules (clear any specific disables)
                     self.rules.clear()
                 else:
-                    for id in rules:
-                        self.rules.discard(id)
+                    tokens = tail.split()
+                    for t in tokens:
+                        if t.startswith('rule:'):
+                            rid = t[5:]
+                            if rid in self.all_rules:
+                                self.rules.discard(rid)
+                return
 
         def is_disabled_by_directive(self, problem):
             return problem.rule in self.rules
