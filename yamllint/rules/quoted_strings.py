@@ -176,12 +176,63 @@ DEFAULT = {'quote-type': 'any',
 
 
 def VALIDATE(conf):
-    if conf['required'] is True and len(conf['extra-allowed']) > 0:
-        return 'cannot use both "required: true" and "extra-allowed"'
-    if conf['required'] is True and len(conf['extra-required']) > 0:
-        return 'cannot use both "required: true" and "extra-required"'
-    if conf['required'] is False and len(conf['extra-allowed']) > 0:
-        return 'cannot use both "required: false" and "extra-allowed"'
+    """Validate and normalize configuration for the quoted-strings rule."""
+    # If no configuration provided, start with empty dict to apply defaults
+    if conf is None:
+        conf = {}
+
+    if not isinstance(conf, dict):
+        raise ValueError("Invalid configuration for quoted-strings: expected a mapping")
+
+    result = {}
+
+    # Validate quote-type
+    qtype = conf.get('quote-type', DEFAULT['quote-type'])
+    if qtype not in CONF['quote-type']:
+        raise ValueError(f"Invalid value for quote-type: {qtype}")
+    result['quote-type'] = qtype
+
+    # Validate required
+    req = conf.get('required', DEFAULT['required'])
+    if req not in CONF['required']:
+        raise ValueError(f"Invalid value for required: {req}")
+    result['required'] = req
+
+    # Validate extra-required (list of regex strings)
+    er = conf.get('extra-required', DEFAULT['extra-required'])
+    if er is None:
+        er = []
+    if not isinstance(er, list):
+        raise ValueError("extra-required must be a list of strings")
+    for v in er:
+        if not isinstance(v, str):
+            raise ValueError("extra-required must contain strings")
+    result['extra-required'] = er
+
+    # Validate extra-allowed (list of regex strings)
+    ea = conf.get('extra-allowed', DEFAULT['extra-allowed'])
+    if ea is None:
+        ea = []
+    if not isinstance(ea, list):
+        raise ValueError("extra-allowed must be a list of strings")
+    for v in ea:
+        if not isinstance(v, str):
+            raise ValueError("extra-allowed must contain strings")
+    result['extra-allowed'] = ea
+
+    # Validate allow-quoted-quotes (boolean)
+    aq = conf.get('allow-quoted-quotes', DEFAULT['allow-quoted-quotes'])
+    if not isinstance(aq, bool):
+        raise ValueError("allow-quoted-quotes must be a boolean")
+    result['allow-quoted-quotes'] = aq
+
+    # Validate check-keys (boolean)
+    ck = conf.get('check-keys', DEFAULT['check-keys'])
+    if not isinstance(ck, bool):
+        raise ValueError("check-keys must be a boolean")
+    result['check-keys'] = ck
+
+    return result
 
 
 DEFAULT_SCALAR_TAG = 'tag:yaml.org,2002:str'
