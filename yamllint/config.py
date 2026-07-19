@@ -117,11 +117,11 @@ class YamlLintConfig:
                     'gitwildmatch', conf['ignore'].splitlines())
             elif (isinstance(conf['ignore'], list) and
                     all(isinstance(line, str) for line in conf['ignore'])):
-                self.ignore = pathspec.PathSpec.from_lines(
-                    'gitwildmatch', conf['ignore'])
-            else:
                 raise YamlLintConfigError(
                     'invalid config: ignore should contain file patterns')
+            else:
+                self.ignore = pathspec.PathSpec.from_lines(
+                    'gitwildmatch', conf['ignore'])
 
         if 'yaml-files' in conf:
             if not (isinstance(conf['yaml-files'], list)
