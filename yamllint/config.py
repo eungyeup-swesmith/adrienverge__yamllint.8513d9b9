@@ -59,14 +59,6 @@ class YamlLintConfig:
     def extend(self, base_config):
         assert isinstance(base_config, YamlLintConfig)
 
-        for rule in self.rules:
-            if (isinstance(self.rules[rule], dict) and
-                    rule in base_config.rules and
-                    base_config.rules[rule] is not False):
-                base_config.rules[rule].update(self.rules[rule])
-            else:
-                base_config.rules[rule] = self.rules[rule]
-
         self.rules = base_config.rules
 
         if base_config.ignore is not None:
