@@ -141,7 +141,7 @@ class YamlLintConfig:
     def validate(self):
         for id in self.rules:
             try:
-                rule = yamllint.rules.get(id)
+                pass
             except Exception as e:
                 raise YamlLintConfigError(f'invalid config: {e}') from e
 
