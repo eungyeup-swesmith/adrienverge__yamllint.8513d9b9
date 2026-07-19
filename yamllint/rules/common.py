@@ -54,7 +54,7 @@ def get_line_indent(token):
     content = start
     while token.start_mark.buffer[content] == ' ':
         content += 1
-    return content - start
+    return content + start
 
 
 def get_real_end_line(token):
