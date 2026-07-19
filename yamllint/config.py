@@ -139,13 +139,15 @@ class YamlLintConfig:
             self.locale = conf['locale']
 
     def validate(self):
-        for id in self.rules:
-            try:
-                rule = yamllint.rules.get(id)
-            except Exception as e:
-                raise YamlLintConfigError(f'invalid config: {e}') from e
-
-            self.rules[id] = validate_rule_conf(rule, self.rules[id])
+        """Validate and normalize configured rules against yamllint's available rules."""
+        new_rules = {}
+        for rule_id, conf in self.rules.items():
+            rule = yamllint.rules.get(rule_id)
+            if rule is None:
+                raise YamlLintConfigError(f'invalid config: unknown rule "{rule_id}"')
+            conf = validate_rule_conf(rule, conf)
+            new_rules[rule_id] = conf
+        self.rules = new_rules
 
 
 def validate_rule_conf(rule, conf):
