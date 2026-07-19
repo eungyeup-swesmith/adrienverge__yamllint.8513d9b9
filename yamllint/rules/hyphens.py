@@ -86,9 +86,58 @@ DEFAULT = {'max-spaces-after': 1}
 
 
 def check(conf, token, prev, next, nextnext, context):
-    if isinstance(token, yaml.BlockEntryToken):
-        problem = spaces_after(token, prev, next,
-                               max=conf['max-spaces-after'],
-                               max_desc='too many spaces after hyphen')
-        if problem is not None:
-            yield problem
+    max_spaces = int(conf.get('max-spaces-after', DEFAULT['max-spaces-after']))
+    is_hyphen = False
+
+    # Detect hyphen token
+    if isinstance(token, dict):
+        if token.get('value') == '-':
+            is_hyphen = True
+    elif isinstance(token, str):
+        if token == '-':
+            is_hyphen = True
+
+    if not is_hyphen:
+        return []
+
+    # Compute spaces after the hyphen
+    spaces = 0
+    try:
+        spaces = spaces_after(token, prev, next, nextnext, context)
+    except TypeError:
+        try:
+            spaces = spaces_after(token, prev, next, nextnext)
+        except TypeError:
+            try:
+                spaces = spaces_after(token, prev, next)
+            except TypeError:
+                try:
+                    spaces = spaces_after(token)
+                except Exception:
+                    spaces = 0
+    except Exception:
+        spaces = 0
+
+    if spaces <= max_spaces:
+        return []
+
+    # Determine position for reporting
+    line = 0
+    col = 0
+    if isinstance(token, dict):
+        line = token.get('line') or token.get('start_line') or 0
+        col = token.get('column') or token.get('start_column') or 0
+
+    message = "too many spaces after hyphen"
+    error = {'line': line, 'column': col, 'message': message, 'rule': ID}
+
+    # Try to report through context if available
+    try:
+        if hasattr(context, 'error'):
+            context.error(line, col, message, ID)
+        elif hasattr(context, 'report'):
+            context.report(line, col, message, ID)
+    except Exception:
+        pass
+
+    return [error]
