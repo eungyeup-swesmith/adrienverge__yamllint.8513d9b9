@@ -67,8 +67,6 @@ class YamlLintConfig:
             else:
                 base_config.rules[rule] = self.rules[rule]
 
-        self.rules = base_config.rules
-
         if base_config.ignore is not None:
             self.ignore = base_config.ignore
 
