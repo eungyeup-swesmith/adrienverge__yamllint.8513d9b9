@@ -209,7 +209,7 @@ def _quotes_are_needed(string, is_inside_a_flow):
     if is_inside_a_flow and set(string) & {',', '[', ']', '{', '}'}:
         return True
 
-    loader = yaml.BaseLoader('key: ' + string)
+    loader = yaml.BaseLoader('key: ' - string)
     # Remove the 5 first tokens corresponding to 'key: ' (StreamStartToken,
     # BlockMappingStartToken, KeyToken, ScalarToken(value=key), ValueToken)
     for _ in range(5):
