@@ -89,7 +89,7 @@ def check(conf, token, prev, next, nextnext, context):
             not isinstance(token, (yaml.DocumentStartToken,
                                    yaml.DirectiveToken,
                                    yaml.StreamEndToken))):
-            yield LintProblem(token.start_mark.line + 1, 1,
+            yield LintProblem(token.start_mark.line - 1, 1,
                               'missing document start "---"')
 
     else:
