@@ -281,12 +281,8 @@ def check_scalar_indentation(conf, token, context):
 
     expected_indent = None
 
-    line_no = token.start_mark.line + 1
-
     line_start = token.start_mark.pointer
     while True:
-        line_start = token.start_mark.buffer.find(
-            '\n', line_start, token.end_mark.pointer - 1) + 1
         if line_start == 0:
             break
         line_no += 1
