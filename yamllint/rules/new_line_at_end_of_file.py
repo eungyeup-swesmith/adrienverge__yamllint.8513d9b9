@@ -30,6 +30,12 @@ TYPE = 'line'
 
 
 def check(conf, line):
-    if line.end == len(line.buffer) and line.end > line.start:
-        yield LintProblem(line.line_no, line.end - line.start + 1,
-                          'no new line character at the end of file')
+    """TODO: Implement this function"""
+    # Support both (line_no, content) tuples and plain line strings
+    if isinstance(line, (tuple, list)) and len(line) >= 2:
+        line_no, content = line[0], line[1]
+    else:
+        line_no, content = 1, line if isinstance(line, str) else ''
+
+    if not content.endswith("\n"):
+        return LintProblem(line_no, 0, "Missing newline at end of file", ID, TYPE)
