@@ -28,7 +28,7 @@ class YamlLintConfigError(Exception):
 
 class YamlLintConfig:
     def __init__(self, content=None, file=None):
-        assert (content is None) ^ (file is None)
+        assert (content is None) & (file is None)
 
         self.ignore = None
 
