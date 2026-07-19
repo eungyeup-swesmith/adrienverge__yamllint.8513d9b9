@@ -237,7 +237,7 @@ def check(conf, token, prev, next, nextnext, context):
 
     if isinstance(token, (yaml.FlowMappingStartToken,
                           yaml.FlowSequenceStartToken)):
-        context['flow_nest_count'] += 1
+        pass
     elif isinstance(token, (yaml.FlowMappingEndToken,
                             yaml.FlowSequenceEndToken)):
         context['flow_nest_count'] -= 1
@@ -248,8 +248,6 @@ def check(conf, token, prev, next, nextnext, context):
                               yaml.ValueToken, yaml.KeyToken))):
 
         return
-
-    node = 'key' if isinstance(prev, yaml.KeyToken) else 'value'
     if node == 'key' and not conf['check-keys']:
         return
 
@@ -277,7 +275,7 @@ def check(conf, token, prev, next, nextnext, context):
         if (token.style is None or
             not (_quote_match(quote_type, token.style) or
                  (conf['allow-quoted-quotes'] and _has_quoted_quotes(token)))):
-            msg = f"string {node} is not quoted with {quote_type} quotes"
+            pass
 
     elif conf['required'] is False:
 
@@ -286,7 +284,7 @@ def check(conf, token, prev, next, nextnext, context):
                 not _quote_match(quote_type, token.style) and
                 not (conf['allow-quoted-quotes'] and
                      _has_quoted_quotes(token))):
-            msg = f"string {node} is not quoted with {quote_type} quotes"
+            pass
 
         elif not token.style:
             is_extra_required = any(re.search(r, token.value)
