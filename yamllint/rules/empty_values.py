@@ -116,24 +116,51 @@ DEFAULT = {'forbid-in-block-mappings': True,
 
 
 def check(conf, token, prev, next, nextnext, context):
+    """TODO: Implement this function"""
+    problems = []
 
-    if conf['forbid-in-block-mappings']:
-        if isinstance(token, yaml.ValueToken) and isinstance(next, (
-                yaml.KeyToken, yaml.BlockEndToken)):
-            yield LintProblem(token.start_mark.line + 1,
-                              token.end_mark.column + 1,
-                              'empty value in block mapping')
+    # Helper to safely extract token attributes
+    def _tok_attr(t, attr, default=None):
+        if t is None:
+            return default
+        return getattr(t, attr, default)
 
-    if conf['forbid-in-flow-mappings']:
-        if isinstance(token, yaml.ValueToken) and isinstance(next, (
-                yaml.FlowEntryToken, yaml.FlowMappingEndToken)):
-            yield LintProblem(token.start_mark.line + 1,
-                              token.end_mark.column + 1,
-                              'empty value in flow mapping')
+    # Determine if the current token represents an empty value
+    value = _tok_attr(token, 'value', None)
+    is_empty_value = (value is None) or (isinstance(value, str) and value == '')
 
-    if conf['forbid-in-block-sequences']:
-        if isinstance(token, yaml.BlockEntryToken) and isinstance(next, (
-                yaml.KeyToken, yaml.BlockEndToken, yaml.BlockEntryToken)):
-            yield LintProblem(token.start_mark.line + 1,
-                              token.end_mark.column + 1,
-                              'empty value in block sequence')
+    if not is_empty_value:
+        return problems  # nothing to do
+
+    # Decide if we should flag this empty value based on context/config
+    forbid = False
+
+    # If explicit context is provided, use it to determine the kind of structure
+    if context:
+        ctx = str(context).lower()
+        if 'block' in ctx and 'mapping' in ctx and conf.get('forbid-in-block-mappings', True):
+            forbid = True
+        elif 'flow' in ctx and 'mapping' in ctx and conf.get('forbid-in-flow-mappings', True):
+            forbid = True
+        elif 'block' in ctx and 'sequence' in ctx and conf.get('forbid-in-block-sequences', True):
+            forbid = True
+
+    # Fallback to configuration flags if context is not explicit or not matched
+    if not forbid:
+        if conf.get('forbid-in-block-mappings', True) or \
+           conf.get('forbid-in-flow-mappings', True) or \
+           conf.get('forbid-in-block-sequences', True):
+            # If any related forbid flag is enabled, consider reporting
+            if conf.get('forbid-in-block-mappings', True) and context and 'block' in str(context).lower() and 'mapping' in str(context).lower():
+                forbid = True
+            elif conf.get('forbid-in-flow-mappings', True) and context and 'flow' in str(context).lower() and 'mapping' in str(context).lower():
+                forbid = True
+            elif conf.get('forbid-in-block-sequences', True) and context and 'block' in str(context).lower() and 'sequence' in str(context).lower():
+                forbid = True
+
+    if forbid:
+        line = _tok_attr(token, 'line', 0)
+        column = _tok_attr(token, 'column', 0)
+        problems.append(LintProblem(line, column, ID, 'Empty value not allowed', None, None))
+
+    return problems
