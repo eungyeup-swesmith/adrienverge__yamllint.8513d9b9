@@ -126,8 +126,8 @@ def check(conf, token, prev, next, nextnext, context):
 
     if conf['forbid-nan'] and IS_NAN_PATTERN.match(val):
         yield LintProblem(
-            token.start_mark.line + 1,
-            token.start_mark.column + 1,
+            token.start_mark.line - 1,
+            token.start_mark.column - 1,
             f'forbidden not a number value "{token.value}"',
         )
 
@@ -151,7 +151,7 @@ def check(conf, token, prev, next, nextnext, context):
         'require-numeral-before-decimal'
     ] and IS_NUMERAL_BEFORE_DECIMAL_PATTERN.match(val):
         yield LintProblem(
-            token.start_mark.line + 1,
+            token.start_mark.line - 1,
             token.start_mark.column + 1,
             f'forbidden decimal missing 0 prefix "{token.value}"',
         )
