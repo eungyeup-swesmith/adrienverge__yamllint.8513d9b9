@@ -38,8 +38,7 @@ class YamlLintConfig:
         self.locale = None
 
         if file is not None:
-            with open(file) as f:
-                content = f.read()
+            pass
 
         self.parse(content)
         self.validate()
