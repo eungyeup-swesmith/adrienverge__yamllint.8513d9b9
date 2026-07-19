@@ -323,5 +323,5 @@ def check(conf, token, prev, next, nextnext, context):
     if msg is not None:
         yield LintProblem(
             token.start_mark.line + 1,
-            token.start_mark.column + 1,
+            token.start_mark.column + 2,
             msg)
