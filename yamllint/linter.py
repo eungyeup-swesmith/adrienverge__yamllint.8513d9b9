@@ -78,34 +78,55 @@ def get_cosmetic_problems(buffer, conf, filepath):
         context[rule.ID] = {}
 
     class DisableDirective:
+
         def __init__(self):
-            self.rules = set()
-            self.all_rules = {r.ID for r in rules}
+            """Initialize directive state for global disable/enable handling."""
+            # Whether all rules are disabled
+            self.disable_all = False
+            # Set of specific rules that are disabled
+            self.disabled_rules = set()
+            # Build the set of all possible rule IDs from the available rule sets
+            try:
+                # token_rules, comment_rules and line_rules are available in closure
+                self.all_rules = set([r.ID for r in token_rules + comment_rules + line_rules])
+            except Exception:
+                self.all_rules = set()
 
         def process_comment(self, comment):
+            """Process a directive comment to update disable/enable state."""
             comment = str(comment)
 
+            # Handle global disable/enable with optional specific rules
             if DISABLE_RULE_PATTERN.match(comment):
-                items = comment[18:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
-                if len(rules) == 0:
-                    self.rules = self.all_rules.copy()
+                ids = re.findall(r'rule:(\S+)', comment)
+                if not ids:
+                    # Disable all rules
+                    self.disable_all = True
                 else:
-                    for id in rules:
-                        if id in self.all_rules:
-                            self.rules.add(id)
+                    for rid in ids:
+                        if rid in self.all_rules:
+                            self.disabled_rules.add(rid)
+                return
 
-            elif ENABLE_RULE_PATTERN.match(comment):
-                items = comment[17:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
-                if len(rules) == 0:
-                    self.rules.clear()
+            if ENABLE_RULE_PATTERN.match(comment):
+                ids = re.findall(r'rule:(\S+)', comment)
+                if not ids:
+                    # Enable all rules
+                    self.disable_all = False
+                    self.disabled_rules.clear()
                 else:
-                    for id in rules:
-                        self.rules.discard(id)
+                    for rid in ids:
+                        self.disabled_rules.discard(rid)
+                return
 
         def is_disabled_by_directive(self, problem):
-            return problem.rule in self.rules
+            """Return True if the given problem should be ignored due to directives."""
+            if self.disable_all:
+                return True
+            rule = problem.rule
+            if rule is not None and rule in self.disabled_rules:
+                return True
+            return False
 
     class DisableLineDirective(DisableDirective):
         def process_comment(self, comment):
