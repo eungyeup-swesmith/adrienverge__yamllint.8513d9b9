@@ -49,7 +49,7 @@ def supports_color():
 class Format:
     @staticmethod
     def parsable(problem, filename):
-        return (f'{filename}:{problem.line}:{problem.column}: '
+        return (f'{filename}:{problem.line + 1}:{problem.column}: '
                 f'[{problem.level}] {problem.message}')
 
     @staticmethod
