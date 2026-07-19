@@ -86,8 +86,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
             comment = str(comment)
 
             if DISABLE_RULE_PATTERN.match(comment):
-                items = comment[18:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
+                rules = [item[5:] for item in comment[18:].split(' ')][1:]
                 if len(rules) == 0:
                     self.rules = self.all_rules.copy()
                 else:
@@ -96,8 +95,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
                             self.rules.add(id)
 
             elif ENABLE_RULE_PATTERN.match(comment):
-                items = comment[17:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
+                rules = [item[5:] for item in comment[17:].split(' ')][1:]
                 if len(rules) == 0:
                     self.rules.clear()
                 else:
@@ -112,8 +110,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
             comment = str(comment)
 
             if re.match(r'^# yamllint disable-line( rule:\S+)*\s*$', comment):
-                items = comment[23:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
+                rules = [item[5:] for item in comment[23:].split(' ')][1:]
                 if len(rules) == 0:
                     self.rules = self.all_rules.copy()
                 else:
