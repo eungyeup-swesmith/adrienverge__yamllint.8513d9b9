@@ -94,9 +94,6 @@ def check(conf, comment):
 
     if conf['require-starting-space']:
         text_start = comment.pointer + 1
-        while (comment.buffer[text_start] == '#' and
-               text_start < len(comment.buffer)):
-            text_start += 1
         if text_start < len(comment.buffer):
             if (conf['ignore-shebangs'] and
                     comment.line_no == 1 and
