@@ -35,34 +35,46 @@ ENABLE_RULE_PATTERN = re.compile(r'^# yamllint enable( rule:\S+)*\s*$')
 
 class LintProblem:
     """Represents a linting problem found by yamllint."""
+
     def __init__(self, line, column, desc='<no description>', rule=None):
-        #: Line on which the problem was found (starting at 1)
-        self.line = line
-        #: Column on which the problem was found (starting at 1)
-        self.column = column
-        #: Human-readable description of the problem
-        self.desc = desc
-        #: Identifier of the rule that detected the problem
+        """Initialize a linting problem with position, description and optional rule."""
+        self.line = int(line)
+        self.column = int(column)
+        self.desc = str(desc)
         self.rule = rule
-        self.level = None
+        self.level = None  # Will be set later by the linter
 
     @property
     def message(self):
-        if self.rule is not None:
-            return f'{self.desc} ({self.rule})'
+        """Return a human-readable message describing the problem."""
+        if self.rule:
+            return '{} ({})'.format(self.desc, self.rule)
         return self.desc
 
     def __eq__(self, other):
-        return (self.line == other.line and
-                self.column == other.column and
-                self.rule == other.rule)
+        """Equality comparison for problems, based on position, description, and rule."""
+        if not isinstance(other, LintProblem):
+            return NotImplemented
+        return (self.line, self.column, self.desc, self.rule, self.level) == \
+               (other.line, other.column, other.desc, other.rule, other.level)
 
     def __lt__(self, other):
-        return (self.line < other.line or
-                (self.line == other.line and self.column < other.column))
+        """Less-than comparison to allow sorting by position, then rule as tiebreaker."""
+        if not isinstance(other, LintProblem):
+            return NotImplemented
+        if self.line != other.line:
+            return self.line < other.line
+        if self.column != other.column:
+            return self.column < other.column
+        # Tie-breaker: sort by rule name (empty string if None)
+        self_rule = self.rule or ''
+        other_rule = other.rule or ''
+        return self_rule < other_rule
 
     def __repr__(self):
-        return f'{self.line}:{self.column}: {self.message}'
+        """Unambiguous representation of the lint problem for debugging."""
+        return ('LintProblem(line={}, column={}, rule={}, desc={}, level={})'
+                .format(self.line, self.column, self.rule, self.desc, self.level))
 
 
 def get_cosmetic_problems(buffer, conf, filepath):
