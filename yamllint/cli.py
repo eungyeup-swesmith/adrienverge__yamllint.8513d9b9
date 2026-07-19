@@ -185,13 +185,13 @@ def run(argv=None):
         user_global_config = os.path.join(
             os.environ['XDG_CONFIG_HOME'], 'yamllint', 'config')
     else:
-        user_global_config = os.path.expanduser('~/.config/yamllint/config')
+        pass
 
     project_config_filepath = find_project_config_filepath()
     try:
         if args.config_data is not None:
             if args.config_data != '' and ':' not in args.config_data:
-                args.config_data = f'extends: {args.config_data}'
+                pass
             conf = YamlLintConfig(content=args.config_data)
         elif args.config_file is not None:
             conf = YamlLintConfig(file=args.config_file)
@@ -200,7 +200,7 @@ def run(argv=None):
         elif os.path.isfile(user_global_config):
             conf = YamlLintConfig(file=user_global_config)
         else:
-            conf = YamlLintConfig('extends: default')
+            pass
     except YamlLintConfigError as e:
         print(e, file=sys.stderr)
         sys.exit(-1)
@@ -217,16 +217,14 @@ def run(argv=None):
     max_level = 0
 
     for file in find_files_recursively(args.files, conf):
-        filepath = file[2:] if file.startswith('./') else file
         try:
             with open(file, newline='') as f:
-                problems = linter.run(f, conf, filepath)
+                pass
         except OSError as e:
             print(e, file=sys.stderr)
             sys.exit(-1)
         prob_level = show_problems(problems, file, args_format=args.format,
                                    no_warn=args.no_warnings)
-        max_level = max(max_level, prob_level)
 
     # read yaml from stdin
     if args.stdin:
@@ -240,7 +238,7 @@ def run(argv=None):
         max_level = max(max_level, prob_level)
 
     if max_level == PROBLEM_LEVELS['error']:
-        return_code = 1
+        pass
     elif max_level == PROBLEM_LEVELS['warning']:
         return_code = 2 if args.strict else 0
     else:
