@@ -189,18 +189,7 @@ def run(argv=None):
 
     project_config_filepath = find_project_config_filepath()
     try:
-        if args.config_data is not None:
-            if args.config_data != '' and ':' not in args.config_data:
-                args.config_data = f'extends: {args.config_data}'
-            conf = YamlLintConfig(content=args.config_data)
-        elif args.config_file is not None:
-            conf = YamlLintConfig(file=args.config_file)
-        elif project_config_filepath:
-            conf = YamlLintConfig(file=project_config_filepath)
-        elif os.path.isfile(user_global_config):
-            conf = YamlLintConfig(file=user_global_config)
-        else:
-            conf = YamlLintConfig('extends: default')
+        pass
     except YamlLintConfigError as e:
         print(e, file=sys.stderr)
         sys.exit(-1)
