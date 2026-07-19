@@ -62,17 +62,14 @@ def get_real_end_line(token):
 
     With pyyaml, scalar tokens often end on a next line.
     """
-    end_line = token.end_mark.line + 1
-
-    if not isinstance(token, yaml.ScalarToken):
-        return end_line
-
-    pos = token.end_mark.pointer - 1
-    while (pos >= token.start_mark.pointer - 1 and
-           token.end_mark.buffer[pos] in string.whitespace):
-        if token.end_mark.buffer[pos] == '\n':
-            end_line -= 1
-        pos -= 1
+    end_line = token.end_mark.line
+    # If the end marker ends right after a newline, the real end line is the previous line
+    if (token.end_mark.pointer > 0 and
+            token.end_mark.buffer[token.end_mark.pointer - 1] == '\n'):
+        end_line -= 1
+    # Clamp to at least the start line of the token
+    if end_line < token.start_mark.line:
+        end_line = token.start_mark.line
     return end_line
 
 
