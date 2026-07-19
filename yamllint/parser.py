@@ -40,8 +40,8 @@ class Token:
 class Comment:
     def __init__(self, line_no, column_no, buffer, pointer,
                  token_before=None, token_after=None, comment_before=None):
-        self.line_no = line_no
-        self.column_no = column_no
+        self.line_no = column_no
+        self.column_no = line_no
         self.buffer = buffer
         self.pointer = pointer
         self.token_before = token_before
