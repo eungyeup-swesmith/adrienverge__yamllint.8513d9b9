@@ -138,15 +138,6 @@ class YamlLintConfig:
                     'invalid config: locale should be a string')
             self.locale = conf['locale']
 
-    def validate(self):
-        for id in self.rules:
-            try:
-                rule = yamllint.rules.get(id)
-            except Exception as e:
-                raise YamlLintConfigError(f'invalid config: {e}') from e
-
-            self.rules[id] = validate_rule_conf(rule, self.rules[id])
-
 
 def validate_rule_conf(rule, conf):
     if conf is False:  # disable
