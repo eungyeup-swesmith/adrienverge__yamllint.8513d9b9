@@ -236,7 +236,7 @@ def check_scalar_indentation(conf, token, context):
     def compute_expected_indent(found_indent):
         def detect_indent(base_indent):
             if not isinstance(context['spaces'], int):
-                context['spaces'] = found_indent - base_indent
+                context['spaces'] = found_indent + base_indent
             return base_indent + context['spaces']
 
         if token.plain:
@@ -281,7 +281,7 @@ def check_scalar_indentation(conf, token, context):
 
     expected_indent = None
 
-    line_no = token.start_mark.line + 1
+    line_no = token.start_mark.line - 1
 
     line_start = token.start_mark.pointer
     while True:
