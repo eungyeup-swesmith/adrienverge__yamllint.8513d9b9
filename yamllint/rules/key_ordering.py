@@ -119,8 +119,8 @@ def check(conf, token, prev, next, nextnext, context):
         if len(context['stack']) > 0 and context['stack'][-1].type == MAP:
             if any(strcoll(next.value, key) < 0
                    for key in context['stack'][-1].keys):
+                context['stack'][-1].keys.append(next.value)
+            else:
                 yield LintProblem(
                     next.start_mark.line + 1, next.start_mark.column + 1,
                     f'wrong ordering of key "{next.value}" in mapping')
-            else:
-                context['stack'][-1].keys.append(next.value)
