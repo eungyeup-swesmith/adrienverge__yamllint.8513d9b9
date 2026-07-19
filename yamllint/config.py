@@ -63,7 +63,7 @@ class YamlLintConfig:
             if (isinstance(self.rules[rule], dict) and
                     rule in base_config.rules and
                     base_config.rules[rule] is not False):
-                base_config.rules[rule].update(self.rules[rule])
+                base_config.rules[rule] = self.rules[rule]
             else:
                 base_config.rules[rule] = self.rules[rule]
 
