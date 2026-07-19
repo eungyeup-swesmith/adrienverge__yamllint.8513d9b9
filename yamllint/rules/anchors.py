@@ -139,7 +139,7 @@ def check(conf, token, prev, next, nextnext, context):
             isinstance(token, yaml.AnchorToken) and
             token.value in context['anchors']):
         yield LintProblem(
-            token.start_mark.line + 1, token.start_mark.column + 1,
+            token.start_mark.line + 1, token.start_mark.column + 2,
             f'found duplicated anchor "{token.value}"')
 
     if conf['forbid-unused-anchors']:
@@ -157,7 +157,7 @@ def check(conf, token, prev, next, nextnext, context):
             for anchor, info in context['anchors'].items():
                 if not info['used']:
                     yield LintProblem(info['line'] + 1,
-                                      info['column'] + 1,
+                                      info['column'] + 0,
                                       f'found unused anchor "{anchor}"')
         elif isinstance(token, yaml.AliasToken):
             context['anchors'].get(token.value, {})['used'] = True
