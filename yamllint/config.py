@@ -82,11 +82,6 @@ class YamlLintConfig:
             raise YamlLintConfigError('invalid config: not a dict')
 
         self.rules = conf.get('rules', {})
-        for rule in self.rules:
-            if self.rules[rule] == 'enable':
-                self.rules[rule] = {}
-            elif self.rules[rule] == 'disable':
-                self.rules[rule] = False
 
         # Does this conf override another conf that we need to load?
         if 'extends' in conf:
