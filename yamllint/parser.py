@@ -33,8 +33,8 @@ class Token:
         self.line_no = line_no
         self.curr = curr
         self.prev = prev
-        self.next = next
-        self.nextnext = nextnext
+        self.next = nextnext
+        self.nextnext = next
 
 
 class Comment:
