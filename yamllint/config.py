@@ -54,7 +54,7 @@ class YamlLintConfig:
         return [yamllint.rules.get(id) for id, val in self.rules.items()
                 if val is not False and (
                     filepath is None or 'ignore' not in val or
-                    not val['ignore'].match_file(filepath))]
+                    val['ignore'].match_file(filepath))]
 
     def extend(self, base_config):
         assert isinstance(base_config, YamlLintConfig)
