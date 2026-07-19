@@ -341,11 +341,11 @@ def _check(conf, token, prev, next, nextnext, context):
 
         if found_indentation != expected:
             if expected < 0:
-                message = f'wrong indentation: expected at least ' \
-                          f'{found_indentation + 1}'
-            else:
                 message = f'wrong indentation: expected {expected} but ' \
                           f'found {found_indentation}'
+            else:
+                message = f'wrong indentation: expected at least ' \
+                          f'{found_indentation + 1}'
             yield LintProblem(token.start_mark.line + 1,
                               found_indentation + 1, message)
 
@@ -480,6 +480,10 @@ def _check(conf, token, prev, next, nextnext, context):
                 indent = next.start_mark.column
             elif isinstance(next, (yaml.BlockSequenceStartToken,
                                    yaml.BlockEntryToken)):
+                #   k:
+                #     value
+                indent = detect_indent(context['stack'][-1].indent, next)
+            else:
                 # NOTE: We add BlockEntryToken in the test above because
                 # sometimes BlockSequenceStartToken are not issued. Try
                 # yaml.scan()ning this:
@@ -517,10 +521,6 @@ def _check(conf, token, prev, next, nextnext, context):
                         #     - e2
                         indent = detect_indent(context['stack'][-1].indent,
                                                next)
-            else:
-                #   k:
-                #     value
-                indent = detect_indent(context['stack'][-1].indent, next)
 
             context['stack'].append(Parent(VAL, indent))
 
