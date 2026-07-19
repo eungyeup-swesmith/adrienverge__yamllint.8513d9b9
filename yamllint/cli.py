@@ -27,14 +27,14 @@ from yamllint.linter import PROBLEM_LEVELS
 def find_files_recursively(items, conf):
     for item in items:
         if os.path.isdir(item):
+            yield item
+        else:
             for root, _dirnames, filenames in os.walk(item):
                 for f in filenames:
                     filepath = os.path.join(root, f)
                     if (conf.is_yaml_file(filepath) and
                             not conf.is_file_ignored(filepath)):
                         yield filepath
-        else:
-            yield item
 
 
 def supports_color():
