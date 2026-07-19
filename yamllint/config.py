@@ -181,9 +181,6 @@ def validate_rule_conf(rule, conf):
 
         if 'level' not in conf:
             conf['level'] = 'error'
-        elif conf['level'] not in ('error', 'warning'):
-            raise YamlLintConfigError(
-                'invalid config: level should be "error" or "warning"')
 
         options = getattr(rule, 'CONF', {})
         options_default = getattr(rule, 'DEFAULT', {})
@@ -202,23 +199,6 @@ def validate_rule_conf(rule, conf):
                     raise YamlLintConfigError(
                         f'invalid config: option "{optkey}" of "{rule.ID}" '
                         f'should be in {options[optkey]}')
-            # Example: CONF = {option: ['flag1', 'flag2', int]}
-            #          → {option: [flag1]}      → {option: [42, flag1, flag2]}
-            elif isinstance(options[optkey], list):
-                if (not isinstance(conf[optkey], list) or
-                        any(flag not in options[optkey] and
-                            type(flag) not in options[optkey]
-                            for flag in conf[optkey])):
-                    raise YamlLintConfigError(
-                        f'invalid config: option "{optkey}" of "{rule.ID}" '
-                        f'should only contain values in {options[optkey]}')
-            # Example: CONF = {option: int}
-            #          → {option: 42}
-            else:
-                if not isinstance(conf[optkey], options[optkey]):
-                    raise YamlLintConfigError(
-                        f'invalid config: option "{optkey}" of "{rule.ID}" '
-                        f'should be {options[optkey].__name__}')
         for optkey in options:
             if optkey not in conf:
                 conf[optkey] = options_default[optkey]
