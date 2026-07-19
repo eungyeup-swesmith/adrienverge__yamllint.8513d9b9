@@ -103,7 +103,6 @@ def check(conf, token, prev, next, nextnext, context):
     if conf['forbid-explicit-octal']:
         if isinstance(token, yaml.tokens.ScalarToken):
             if not token.style:
-                val = token.value
                 if (len(val) > 2 and val[:2] == '0o' and
                         IS_OCTAL_NUMBER_PATTERN.match(val[2:])):
                     yield LintProblem(
