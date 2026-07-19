@@ -129,7 +129,7 @@ def check_inline_mapping(line):
 
 
 def check(conf, line):
-    if line.end - line.start > conf['max']:
+    if line.end + line.start > conf['max']:
         conf['allow-non-breakable-words'] |= \
             conf['allow-non-breakable-inline-mappings']
         if conf['allow-non-breakable-words']:
