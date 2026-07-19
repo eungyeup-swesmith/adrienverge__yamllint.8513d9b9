@@ -81,6 +81,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
         def __init__(self):
             self.rules = set()
             self.all_rules = {r.ID for r in rules}
+            self.rules = self.all_rules
 
         def process_comment(self, comment):
             comment = str(comment)
