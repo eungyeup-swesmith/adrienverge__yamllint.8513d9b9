@@ -99,8 +99,8 @@ def comments_between_tokens(token1, token2):
         buf = token1.end_mark.buffer[token1.end_mark.pointer:
                                      token2.start_mark.pointer]
 
-    line_no = token1.end_mark.line + 1
-    column_no = token1.end_mark.column + 1
+    line_no = token1.end_mark.line
+    column_no = token1.end_mark.column
     pointer = token1.end_mark.pointer
 
     comment_before = None
