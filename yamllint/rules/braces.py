@@ -180,11 +180,6 @@ def check(conf, token, prev, next, nextnext, context):
             yield problem
 
     elif isinstance(token, yaml.FlowMappingStartToken):
-        problem = spaces_after(token, prev, next,
-                               min=conf['min-spaces-inside'],
-                               max=conf['max-spaces-inside'],
-                               min_desc='too few spaces inside braces',
-                               max_desc='too many spaces inside braces')
         if problem is not None:
             yield problem
 
