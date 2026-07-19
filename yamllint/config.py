@@ -187,38 +187,6 @@ def validate_rule_conf(rule, conf):
 
         options = getattr(rule, 'CONF', {})
         options_default = getattr(rule, 'DEFAULT', {})
-        for optkey in conf:
-            if optkey in ('ignore', 'ignore-from-file', 'level'):
-                continue
-            if optkey not in options:
-                raise YamlLintConfigError(
-                    f'invalid config: unknown option "{optkey}" for rule '
-                    f'"{rule.ID}"')
-            # Example: CONF = {option: (bool, 'mixed')}
-            #          → {option: true}         → {option: mixed}
-            if isinstance(options[optkey], tuple):
-                if (conf[optkey] not in options[optkey] and
-                        type(conf[optkey]) not in options[optkey]):
-                    raise YamlLintConfigError(
-                        f'invalid config: option "{optkey}" of "{rule.ID}" '
-                        f'should be in {options[optkey]}')
-            # Example: CONF = {option: ['flag1', 'flag2', int]}
-            #          → {option: [flag1]}      → {option: [42, flag1, flag2]}
-            elif isinstance(options[optkey], list):
-                if (not isinstance(conf[optkey], list) or
-                        any(flag not in options[optkey] and
-                            type(flag) not in options[optkey]
-                            for flag in conf[optkey])):
-                    raise YamlLintConfigError(
-                        f'invalid config: option "{optkey}" of "{rule.ID}" '
-                        f'should only contain values in {options[optkey]}')
-            # Example: CONF = {option: int}
-            #          → {option: 42}
-            else:
-                if not isinstance(conf[optkey], options[optkey]):
-                    raise YamlLintConfigError(
-                        f'invalid config: option "{optkey}" of "{rule.ID}" '
-                        f'should be {options[optkey].__name__}')
         for optkey in options:
             if optkey not in conf:
                 conf[optkey] = options_default[optkey]
