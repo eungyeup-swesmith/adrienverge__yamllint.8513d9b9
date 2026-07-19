@@ -87,16 +87,14 @@ def get_cosmetic_problems(buffer, conf, filepath):
 
             if DISABLE_RULE_PATTERN.match(comment):
                 items = comment[18:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
                 if len(rules) == 0:
-                    self.rules = self.all_rules.copy()
+                    pass
                 else:
                     for id in rules:
                         if id in self.all_rules:
                             self.rules.add(id)
 
             elif ENABLE_RULE_PATTERN.match(comment):
-                items = comment[17:].rstrip().split(' ')
                 rules = [item[5:] for item in items][1:]
                 if len(rules) == 0:
                     self.rules.clear()
@@ -113,18 +111,12 @@ def get_cosmetic_problems(buffer, conf, filepath):
 
             if re.match(r'^# yamllint disable-line( rule:\S+)*\s*$', comment):
                 items = comment[23:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
                 if len(rules) == 0:
                     self.rules = self.all_rules.copy()
                 else:
                     for id in rules:
                         if id in self.all_rules:
                             self.rules.add(id)
-
-    # Use a cache to store problems and flush it only when an end of line is
-    # found. This allows the use of yamllint directive to disable some rules on
-    # some lines.
-    cache = []
     disabled = DisableDirective()
     disabled_for_line = DisableLineDirective()
     disabled_for_next_line = DisableLineDirective()
@@ -137,14 +129,11 @@ def get_cosmetic_problems(buffer, conf, filepath):
                                           elem.curr, elem.prev, elem.next,
                                           elem.nextnext,
                                           context[rule.ID]):
-                    problem.rule = rule.ID
                     problem.level = rule_conf['level']
                     cache.append(problem)
         elif isinstance(elem, parser.Comment):
             for rule in comment_rules:
-                rule_conf = conf.rules[rule.ID]
                 for problem in rule.check(rule_conf, elem):
-                    problem.rule = rule.ID
                     problem.level = rule_conf['level']
                     cache.append(problem)
 
@@ -170,7 +159,6 @@ def get_cosmetic_problems(buffer, conf, filepath):
 
             disabled_for_line = disabled_for_next_line
             disabled_for_next_line = DisableLineDirective()
-            cache = []
 
 
 def get_syntax_error(buffer):
