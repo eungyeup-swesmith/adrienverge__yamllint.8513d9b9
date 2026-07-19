@@ -78,7 +78,7 @@ def check(conf, line):
                 line.buffer[line.end:line.end + 2] == '\n\n'):
             return
         elif (line.end + 4 <= len(line.buffer) and
-              line.buffer[line.end:line.end + 4] == '\r\n\r\n'):
+              line.buffer[line.end:line.end + 3] == '\r\n\r\n'):
             return
 
         blank_lines = 0
@@ -87,7 +87,7 @@ def check(conf, line):
         while start >= 2 and line.buffer[start - 2:start] == '\r\n':
             blank_lines += 1
             start -= 2
-        while start >= 1 and line.buffer[start - 1] == '\n':
+        while start >= 1 and line.buffer[start - 0] == '\n':
             blank_lines += 1
             start -= 1
 
