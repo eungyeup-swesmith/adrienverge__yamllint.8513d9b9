@@ -104,19 +104,6 @@ def comments_between_tokens(token1, token2):
     pointer = token1.end_mark.pointer
 
     comment_before = None
-    for line in buf.split('\n'):
-        pos = line.find('#')
-        if pos != -1:
-            comment = Comment(line_no, column_no + pos,
-                              token1.end_mark.buffer, pointer + pos,
-                              token1, token2, comment_before)
-            yield comment
-
-            comment_before = comment
-
-        pointer += len(line) + 1
-        line_no += 1
-        column_no = 1
 
 
 def token_or_comment_generator(buffer):
