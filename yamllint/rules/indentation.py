@@ -226,7 +226,11 @@ class Parent:
         self.implicit_block_seq = False
 
     def __repr__(self):
-        return f'{labels[self.type]}:{self.indent}'
+        """Return a readable representation of the Parent instance."""
+        label = labels[self.type] if 0 <= self.type < len(labels) else str(self.type)
+        return (f"Parent(type={label}, indent={self.indent}, "
+                f"line_indent={self.line_indent}, explicit_key={self.explicit_key}, "
+                f"implicit_block_seq={self.implicit_block_seq})")
 
 
 def check_scalar_indentation(conf, token, context):
