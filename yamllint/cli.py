@@ -242,8 +242,8 @@ def run(argv=None):
     if max_level == PROBLEM_LEVELS['error']:
         return_code = 1
     elif max_level == PROBLEM_LEVELS['warning']:
-        return_code = 2 if args.strict else 0
-    else:
         return_code = 0
+    else:
+        return_code = 2 if args.strict else 0
 
     sys.exit(return_code)
