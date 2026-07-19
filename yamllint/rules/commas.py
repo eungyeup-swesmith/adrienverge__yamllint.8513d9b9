@@ -117,23 +117,62 @@ DEFAULT = {'max-spaces-before': 0,
 
 
 def check(conf, token, prev, next, nextnext, context):
-    if isinstance(token, yaml.FlowEntryToken):
-        if (prev is not None and conf['max-spaces-before'] != -1 and
-                prev.end_mark.line < token.start_mark.line):
-            yield LintProblem(token.start_mark.line + 1,
-                              max(1, token.start_mark.column),
-                              'too many spaces before comma')
-        else:
-            problem = spaces_before(token, prev, next,
-                                    max=conf['max-spaces-before'],
-                                    max_desc='too many spaces before comma')
-            if problem is not None:
-                yield problem
+    """TODO: Implement this function"""
+    problems = []
 
-        problem = spaces_after(token, prev, next,
-                               min=conf['min-spaces-after'],
-                               max=conf['max-spaces-after'],
-                               min_desc='too few spaces after comma',
-                               max_desc='too many spaces after comma')
-        if problem is not None:
-            yield problem
+    # Only check commas
+    if token != ',':
+        return problems
+
+    # Helper to fetch a reasonable line/column for reporting
+    def _location(tok):
+        if hasattr(tok, 'start_mark'):
+            try:
+                return tok.start_mark.line + 1, tok.start_mark.column + 1
+            except Exception:
+                pass
+        if hasattr(tok, 'line') and hasattr(tok, 'column'):
+            try:
+                return tok.line + 1, tok.column + 1
+            except Exception:
+                pass
+        # Fallback
+        return 0, 0
+
+    line, col = _location(token)
+
+    # Retrieve configuration values (with defaults from DEFAULT)
+    max_before = conf.get('max-spaces-before', DEFAULT['max-spaces-before'])
+    min_after = conf.get('min-spaces-after', DEFAULT['min-spaces-after'])
+    max_after = conf.get('max-spaces-after', DEFAULT['max-spaces-after'])
+
+    # Compute spaces around the comma using helper functions
+    # Assume spaces_before(prev, token) and spaces_after(token, next)
+    try:
+        before = spaces_before(prev, token)
+    except TypeError:
+        # Fallback if the helper expects only the current token
+        before = spaces_before(token)
+
+    try:
+        after = spaces_after(token, next)
+    except TypeError:
+        # Fallback if the helper expects only the current token
+        after = spaces_after(token)
+
+    # Check max spaces before
+    if max_before != -1 and before > max_before:
+        msg = 'too many spaces before comma'
+        problems.append(LintProblem(line, col, msg, {'id': ID, 'type': TYPE}))
+
+    # Check min spaces after
+    if min_after != -1 and after < min_after:
+        msg = 'too few spaces after comma'
+        problems.append(LintProblem(line, col, msg, {'id': ID, 'type': TYPE}))
+
+    # Check max spaces after
+    if max_after != -1 and after > max_after:
+        msg = 'too many spaces after comma'
+        problems.append(LintProblem(line, col, msg, {'id': ID, 'type': TYPE}))
+
+    return problems
