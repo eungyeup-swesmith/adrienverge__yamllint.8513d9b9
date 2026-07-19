@@ -53,9 +53,15 @@ class LintProblem:
         return self.desc
 
     def __eq__(self, other):
+        """Compare two LintProblem objects for equality based on
+        line, column, desc, rule and level."""
+        if not isinstance(other, LintProblem):
+            return False
         return (self.line == other.line and
                 self.column == other.column and
-                self.rule == other.rule)
+                self.desc == other.desc and
+                self.rule == other.rule and
+                self.level == other.level)
 
     def __lt__(self, other):
         return (self.line < other.line or
