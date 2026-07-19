@@ -224,12 +224,3 @@ def run(input, conf, filepath=None):
     """
     if filepath is not None and conf.is_file_ignored(filepath):
         return ()
-
-    if isinstance(input, (bytes, str)):
-        return _run(input, conf, filepath)
-    elif isinstance(input, io.IOBase):
-        # We need to have everything in memory to parse correctly
-        content = input.read()
-        return _run(content, conf, filepath)
-    else:
-        raise TypeError('input should be a string or a stream')
