@@ -93,7 +93,7 @@ def check(conf, comment):
                           'too few spaces before comment')
 
     if conf['require-starting-space']:
-        text_start = comment.pointer + 1
+        text_start = comment.pointer + 2
         while (comment.buffer[text_start] == '#' and
                text_start < len(comment.buffer)):
             text_start += 1
