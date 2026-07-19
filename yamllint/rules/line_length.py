@@ -129,29 +129,48 @@ def check_inline_mapping(line):
 
 
 def check(conf, line):
-    if line.end - line.start > conf['max']:
-        conf['allow-non-breakable-words'] |= \
-            conf['allow-non-breakable-inline-mappings']
-        if conf['allow-non-breakable-words']:
-            start = line.start
-            while start < line.end and line.buffer[start] == ' ':
-                start += 1
+    """Check if a given line violates the line-length rule.
 
-            if start != line.end:
-                if line.buffer[start] == '#':
-                    while line.buffer[start] == '#':
-                        start += 1
-                    start += 1
-                elif line.buffer[start] == '-':
-                    start += 2
+    Returns:
+        True if the line violates the rule, False otherwise.
+    """
+    # Helper to robustly fetch config values with a fallback to DEFAULT
+    def _get_cfg(key, default):
+        try:
+            val = conf.get(key)
+        except Exception:
+            val = None
+        if val is None:
+            val = default
+        return val
 
-                if line.buffer.find(' ', start, line.end) == -1:
-                    return
+    max_len = int(_get_cfg('max', DEFAULT['max']))
+    allow_non_breakable_words = bool(_get_cfg('allow-non-breakable-words',
+                                           DEFAULT['allow-non-breakable-words']))
+    allow_non_breakable_inline_mappings = bool(_get_cfg('allow-non-breakable-inline-mappings',
+                                                        DEFAULT['allow-non-breakable-inline-mappings']))
 
-                if (conf['allow-non-breakable-inline-mappings'] and
-                        check_inline_mapping(line)):
-                    return
+    content = getattr(line, 'content', '') if hasattr(line, 'content') else str(line)
 
-        yield LintProblem(line.line_no, conf['max'] + 1,
-                          'line too long (%d > %d characters)' %
-                          (line.end - line.start, conf['max']))
+    # Ignore empty or comment lines
+    if content.strip() == '' or content.lstrip().startswith('#'):
+        return False
+
+    # If the line is within allowed max length, it's OK
+    if len(content) <= max_len:
+        return False
+
+    # Determine the length of the longest word on the line
+    words = content.split()
+    longest = max((len(w) for w in words), default=0)
+
+    if longest > max_len:
+        # A non-breakable word overflowed the limit
+        if allow_non_breakable_inline_mappings and check_inline_mapping(line):
+            return False
+        if allow_non_breakable_words:
+            return False
+        return True
+    else:
+        # No single long word, but the line is still too long
+        return True
