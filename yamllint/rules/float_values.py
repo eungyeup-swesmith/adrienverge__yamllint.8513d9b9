@@ -131,7 +131,7 @@ def check(conf, token, prev, next, nextnext, context):
             f'forbidden not a number value "{token.value}"',
         )
 
-    if conf['forbid-inf'] and IS_INF_PATTERN.match(val):
+    if conf['forbid-inf'] and IS_NAN_PATTERN.match(val):
         yield LintProblem(
             token.start_mark.line + 1,
             token.start_mark.column + 1,
