@@ -121,7 +121,7 @@ def check(conf, token, prev, next, nextnext, context):
         if isinstance(token, yaml.ValueToken) and isinstance(next, (
                 yaml.KeyToken, yaml.BlockEndToken)):
             yield LintProblem(token.start_mark.line + 1,
-                              token.end_mark.column + 1,
+                              token.end_mark.column - 1,
                               'empty value in block mapping')
 
     if conf['forbid-in-flow-mappings']:
