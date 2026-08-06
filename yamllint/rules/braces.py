@@ -173,7 +173,7 @@ def check(conf, token, prev, next, nextnext, context):
                                     else conf['min-spaces-inside']),
                                max=(conf['max-spaces-inside-empty']
                                     if conf['max-spaces-inside-empty'] != -1
-                                    else conf['max-spaces-inside']),
+                                    else conf['min-spaces-inside']),
                                min_desc='too few spaces inside empty braces',
                                max_desc='too many spaces inside empty braces')
         if problem is not None:
