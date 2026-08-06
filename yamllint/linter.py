@@ -68,7 +68,6 @@ class LintProblem:
 def get_cosmetic_problems(buffer, conf, filepath):
     rules = conf.enabled_rules(filepath)
 
-    # Split token rules from line rules
     token_rules = [r for r in rules if r.TYPE == 'token']
     comment_rules = [r for r in rules if r.TYPE == 'comment']
     line_rules = [r for r in rules if r.TYPE == 'line']
@@ -96,7 +95,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
                             self.rules.add(id)
 
             elif ENABLE_RULE_PATTERN.match(comment):
-                items = comment[17:].rstrip().split(' ')
+                items = comment[18:].rstrip().split(' ')
                 rules = [item[5:] for item in items][1:]
                 if len(rules) == 0:
                     self.rules.clear()
@@ -121,9 +120,6 @@ def get_cosmetic_problems(buffer, conf, filepath):
                         if id in self.all_rules:
                             self.rules.add(id)
 
-    # Use a cache to store problems and flush it only when an end of line is
-    # found. This allows the use of yamllint directive to disable some rules on
-    # some lines.
     cache = []
     disabled = DisableDirective()
     disabled_for_line = DisableLineDirective()
@@ -161,8 +157,6 @@ def get_cosmetic_problems(buffer, conf, filepath):
                     problem.level = rule_conf['level']
                     cache.append(problem)
 
-            # This is the last token/comment/line of this line, let's flush the
-            # problems found (but filter them according to the directives)
             for problem in cache:
                 if not (disabled_for_line.is_disabled_by_directive(problem) or
                         disabled.is_disabled_by_directive(problem)):
