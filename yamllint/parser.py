@@ -62,14 +62,6 @@ class Comment:
                 self.column_no == other.column_no and
                 str(self) == str(other))
 
-    def is_inline(self):
-        return (
-            not isinstance(self.token_before, yaml.StreamStartToken) and
-            self.line_no == self.token_before.end_mark.line + 1 and
-            # sometimes token end marks are on the next line
-            self.buffer[self.token_before.end_mark.pointer - 1] != '\n'
-        )
-
 
 def line_generator(buffer):
     line_no = 1
