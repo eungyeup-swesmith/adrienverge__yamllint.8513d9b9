@@ -120,7 +120,6 @@ def comments_between_tokens(token1, token2):
 
 
 def token_or_comment_generator(buffer):
-    yaml_loader = yaml.BaseLoader(buffer)
 
     try:
         prev = None
@@ -139,6 +138,7 @@ def token_or_comment_generator(buffer):
 
     except yaml.scanner.ScannerError:
         pass
+    yaml_loader = yaml.BaseLoader(buffer)
 
 
 def token_or_comment_or_line_generator(buffer):
