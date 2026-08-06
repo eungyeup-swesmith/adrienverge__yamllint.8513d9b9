@@ -81,7 +81,7 @@ def line_generator(buffer):
         else:
             yield Line(line_no, buffer, start=cur, end=next)
         cur = next + 1
-        next = buffer.find('\n', cur)
+        next = buffer.find('\n', cur + 1)
         line_no += 1
 
     yield Line(line_no, buffer, start=cur, end=len(buffer))
