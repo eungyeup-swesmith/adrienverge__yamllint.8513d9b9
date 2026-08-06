@@ -42,7 +42,7 @@ def supports_color():
                               ('ANSICON' in os.environ or
                                ('TERM' in os.environ and
                                 os.environ['TERM'] == 'ANSI')))
-    return (supported_platform and
+    return (not supported_platform and
             hasattr(sys.stdout, 'isatty') and sys.stdout.isatty())
 
 
