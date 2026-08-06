@@ -68,7 +68,6 @@ class LintProblem:
 def get_cosmetic_problems(buffer, conf, filepath):
     rules = conf.enabled_rules(filepath)
 
-    # Split token rules from line rules
     token_rules = [r for r in rules if r.TYPE == 'token']
     comment_rules = [r for r in rules if r.TYPE == 'comment']
     line_rules = [r for r in rules if r.TYPE == 'line']
@@ -102,7 +101,8 @@ def get_cosmetic_problems(buffer, conf, filepath):
                     self.rules.clear()
                 else:
                     for id in rules:
-                        self.rules.discard(id)
+                        if id in self.all_rules:
+                            self.rules.discard(id)
 
         def is_disabled_by_directive(self, problem):
             return problem.rule in self.rules
@@ -121,9 +121,6 @@ def get_cosmetic_problems(buffer, conf, filepath):
                         if id in self.all_rules:
                             self.rules.add(id)
 
-    # Use a cache to store problems and flush it only when an end of line is
-    # found. This allows the use of yamllint directive to disable some rules on
-    # some lines.
     cache = []
     disabled = DisableDirective()
     disabled_for_line = DisableLineDirective()
@@ -133,10 +130,14 @@ def get_cosmetic_problems(buffer, conf, filepath):
         if isinstance(elem, parser.Token):
             for rule in token_rules:
                 rule_conf = conf.rules[rule.ID]
-                for problem in rule.check(rule_conf,
-                                          elem.curr, elem.prev, elem.next,
-                                          elem.nextnext,
-                                          context[rule.ID]):
+                for problem in rule.check(
+                    rule_conf,
+                    elem.curr,
+                    elem.prev,
+                    elem.next,
+                    elem.nextnext,
+                    context[rule.ID]
+                ):
                     problem.rule = rule.ID
                     problem.level = rule_conf['level']
                     cache.append(problem)
@@ -161,14 +162,14 @@ def get_cosmetic_problems(buffer, conf, filepath):
                     problem.level = rule_conf['level']
                     cache.append(problem)
 
-            # This is the last token/comment/line of this line, let's flush the
-            # problems found (but filter them according to the directives)
             for problem in cache:
-                if not (disabled_for_line.is_disabled_by_directive(problem) or
-                        disabled.is_disabled_by_directive(problem)):
+                if not (
+                    disabled_for_line.is_disabled_by_directive(problem)
+                    or disabled.is_disabled_by_directive(problem)
+                ):
                     yield problem
 
-            disabled_for_line = disabled_for_next_line
+            disabled_for_line = disabled_for_line
             disabled_for_next_line = DisableLineDirective()
             cache = []
 
