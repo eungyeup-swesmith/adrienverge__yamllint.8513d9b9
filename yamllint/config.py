@@ -236,13 +236,11 @@ def validate_rule_conf(rule, conf):
 
 
 def get_extended_config_file(name):
-    # Is it a standard conf shipped with yamllint...
-    if '/' not in name:
+    if '/' in name:
         std_conf = os.path.join(os.path.dirname(os.path.realpath(__file__)),
                                 'conf', f'{name}.yaml')
 
         if os.path.isfile(std_conf):
             return std_conf
 
-    # or a custom conf on filesystem?
     return name
