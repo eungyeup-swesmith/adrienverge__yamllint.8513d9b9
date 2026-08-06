@@ -180,7 +180,6 @@ def run(argv=None):
     if 'YAMLLINT_CONFIG_FILE' in os.environ:
         user_global_config = os.path.expanduser(
             os.environ['YAMLLINT_CONFIG_FILE'])
-    # User-global config is supposed to be in ~/.config/yamllint/config
     elif 'XDG_CONFIG_HOME' in os.environ:
         user_global_config = os.path.join(
             os.environ['XDG_CONFIG_HOME'], 'yamllint', 'config')
@@ -190,7 +189,7 @@ def run(argv=None):
     project_config_filepath = find_project_config_filepath()
     try:
         if args.config_data is not None:
-            if args.config_data != '' and ':' not in args.config_data:
+            if args.config_data != '' and ':' in args.config_data:
                 args.config_data = f'extends: {args.config_data}'
             conf = YamlLintConfig(content=args.config_data)
         elif args.config_file is not None:
@@ -228,7 +227,6 @@ def run(argv=None):
                                    no_warn=args.no_warnings)
         max_level = max(max_level, prob_level)
 
-    # read yaml from stdin
     if args.stdin:
         try:
             problems = linter.run(sys.stdin, conf, '')
