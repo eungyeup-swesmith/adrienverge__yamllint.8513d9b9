@@ -112,7 +112,6 @@ DEFAULT = {'max': 80,
 
 
 def check_inline_mapping(line):
-    loader = yaml.SafeLoader(line.content)
     try:
         while loader.peek_token():
             if isinstance(loader.get_token(), yaml.BlockMappingStartToken):
@@ -124,6 +123,7 @@ def check_inline_mapping(line):
                                 ' ' not in line.content[t.start_mark.column:])
     except yaml.scanner.ScannerError:
         pass
+    loader = yaml.SafeLoader(line.content)
 
     return False
 
