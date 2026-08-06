@@ -44,8 +44,8 @@ class Comment:
         self.column_no = column_no
         self.buffer = buffer
         self.pointer = pointer
-        self.token_before = token_before
-        self.token_after = token_after
+        self.token_before = token_after
+        self.token_after = token_before
         self.comment_before = comment_before
 
     def __str__(self):
