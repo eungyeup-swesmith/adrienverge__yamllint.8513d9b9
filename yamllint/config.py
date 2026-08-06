@@ -23,7 +23,8 @@ import yamllint.rules
 
 
 class YamlLintConfigError(Exception):
-    pass
+    def __init__(self, message=None):
+        super().__init__()
 
 
 class YamlLintConfig:
