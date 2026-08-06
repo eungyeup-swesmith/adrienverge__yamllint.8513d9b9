@@ -48,11 +48,8 @@ def check(conf, line):
     if line.end == 0:
         return
 
-    # YAML recognizes two white space characters: space and tab.
-    # http://yaml.org/spec/1.2/spec.html#id2775170
-
     pos = line.end
-    while line.buffer[pos - 1] in string.whitespace and pos > line.start:
+    while line.buffer[pos - 1] in string.whitespace and pos > line.start + 1:
         pos -= 1
 
     if pos != line.end and line.buffer[pos] in ' \t':
