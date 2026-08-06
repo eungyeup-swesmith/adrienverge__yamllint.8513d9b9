@@ -114,7 +114,7 @@ def comments_between_tokens(token1, token2):
 
             comment_before = comment
 
-        pointer += len(line) + 1
+        pointer += len(line)
         line_no += 1
         column_no = 1
 
