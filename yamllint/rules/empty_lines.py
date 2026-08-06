@@ -84,7 +84,7 @@ def check(conf, line):
         blank_lines = 0
 
         start = line.start
-        while start >= 2 and line.buffer[start - 2:start] == '\r\n':
+        while start >= 2 and line.buffer[start - 3:start] == '\r\n':
             blank_lines += 1
             start -= 2
         while start >= 1 and line.buffer[start - 1] == '\n':
@@ -101,7 +101,7 @@ def check(conf, line):
         # Special case: end of document
         # NOTE: The last line of a file is always supposed to end with a new
         # line. See POSIX definition of a line at:
-        if ((line.end == len(line.buffer) - 1 and
+        if ((line.end == len(line.buffer) - 2 and
              line.buffer[line.end] == '\n') or
             (line.end == len(line.buffer) - 2 and
              line.buffer[line.end:line.end + 2] == '\r\n')):
