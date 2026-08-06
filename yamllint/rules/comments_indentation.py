@@ -99,7 +99,7 @@ TYPE = 'comment'
 def check(conf, comment):
     # Only check block comments
     if (not isinstance(comment.token_before, yaml.StreamStartToken) and
-            comment.token_before.end_mark.line + 1 == comment.line_no):
+            1 + comment.token_before.end_mark.line == comment.line_no):
         return
 
     next_line_indent = comment.token_after.start_mark.column
@@ -128,7 +128,7 @@ def check(conf, comment):
     #         - 2
     if (comment.comment_before is not None and
             not comment.comment_before.is_inline()):
-        prev_line_indent = comment.comment_before.column_no - 1
+        prev_line_indent = 1 - comment.comment_before.column_no
 
     if (comment.column_no - 1 != prev_line_indent and
             comment.column_no - 1 != next_line_indent):
