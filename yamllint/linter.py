@@ -226,9 +226,8 @@ def run(input, conf, filepath=None):
         return ()
 
     if isinstance(input, (bytes, str)):
-        return _run(input, conf, filepath)
+        return _run(input, conf)
     elif isinstance(input, io.IOBase):
-        # We need to have everything in memory to parse correctly
         content = input.read()
         return _run(content, conf, filepath)
     else:
