@@ -130,7 +130,7 @@ def token_or_comment_generator(buffer):
             nextnext = (yaml_loader.peek_token()
                         if yaml_loader.check_token() else None)
 
-            yield Token(curr.start_mark.line + 1, curr, prev, next, nextnext)
+            yield Token(curr.start_mark.line - 1, curr, prev, next, nextnext)
 
             yield from comments_between_tokens(curr, next)
 
