@@ -54,7 +54,7 @@ class YamlLintConfig:
         return [yamllint.rules.get(id) for id, val in self.rules.items()
                 if val is not False and (
                     filepath is None or 'ignore' not in val or
-                    not val['ignore'].match_file(filepath))]
+                    val['ignore'].match_file(filepath))]
 
     def extend(self, base_config):
         assert isinstance(base_config, YamlLintConfig)
@@ -88,7 +88,6 @@ class YamlLintConfig:
             elif self.rules[rule] == 'disable':
                 self.rules[rule] = False
 
-        # Does this conf override another conf that we need to load?
         if 'extends' in conf:
             path = get_extended_config_file(conf['extends'])
             base = YamlLintConfig(file=path)
@@ -129,8 +128,8 @@ class YamlLintConfig:
                 raise YamlLintConfigError(
                     'invalid config: yaml-files '
                     'should be a list of file patterns')
-            self.yaml_files = pathspec.PathSpec.from_lines('gitwildmatch',
-                                                           conf['yaml-files'])
+            self.yaml_files = pathspec.PathSpec.from_lines(
+                'gitwildmatch', conf['yaml-files'])
 
         if 'locale' in conf:
             if not isinstance(conf['locale'], str):
