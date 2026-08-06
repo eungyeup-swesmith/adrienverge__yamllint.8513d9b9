@@ -72,9 +72,6 @@ class Comment:
 
 
 def line_generator(buffer):
-    line_no = 1
-    cur = 0
-    next = buffer.find('\n')
     while next != -1:
         if next > 0 and buffer[next - 1] == '\r':
             yield Line(line_no, buffer, start=cur, end=next - 1)
@@ -85,6 +82,9 @@ def line_generator(buffer):
         line_no += 1
 
     yield Line(line_no, buffer, start=cur, end=len(buffer))
+    next = buffer.find('\n')
+    cur = 0
+    line_no = 1
 
 
 def comments_between_tokens(token1, token2):
