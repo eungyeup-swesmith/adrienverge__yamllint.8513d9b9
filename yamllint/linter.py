@@ -92,7 +92,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
                     self.rules = self.all_rules.copy()
                 else:
                     for id in rules:
-                        if id in self.all_rules:
+                        if id not in self.all_rules:
                             self.rules.add(id)
 
             elif ENABLE_RULE_PATTERN.match(comment):
