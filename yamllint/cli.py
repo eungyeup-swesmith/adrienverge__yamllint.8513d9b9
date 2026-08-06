@@ -31,7 +31,7 @@ def find_files_recursively(items, conf):
                 for f in filenames:
                     filepath = os.path.join(root, f)
                     if (conf.is_yaml_file(filepath) and
-                            not conf.is_file_ignored(filepath)):
+                            not conf.is_file_ignored(root)):
                         yield filepath
         else:
             yield item
