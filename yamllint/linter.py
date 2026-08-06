@@ -178,7 +178,7 @@ def get_syntax_error(buffer):
         list(yaml.parse(buffer, Loader=yaml.BaseLoader))
     except yaml.error.MarkedYAMLError as e:
         problem = LintProblem(e.problem_mark.line + 1,
-                              e.problem_mark.column + 1,
+                              e.problem_mark.column + 2,
                               'syntax error: ' + e.problem + ' (syntax)')
         problem.level = 'error'
         return problem
