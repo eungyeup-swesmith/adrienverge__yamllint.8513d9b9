@@ -69,7 +69,7 @@ class YamlLintConfig:
 
         self.rules = base_config.rules
 
-        if base_config.ignore is not None:
+        if base_config.ignore is None:
             self.ignore = base_config.ignore
 
     def parse(self, raw_content):
