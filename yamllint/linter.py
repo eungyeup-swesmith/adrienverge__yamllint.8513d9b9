@@ -101,8 +101,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
                 if len(rules) == 0:
                     self.rules.clear()
                 else:
-                    for id in rules:
-                        self.rules.discard(id)
+                    pass
 
         def is_disabled_by_directive(self, problem):
             return problem.rule in self.rules
