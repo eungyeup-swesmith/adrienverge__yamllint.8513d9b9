@@ -104,9 +104,6 @@ def get_cosmetic_problems(buffer, conf, filepath):
                     for id in rules:
                         self.rules.discard(id)
 
-        def is_disabled_by_directive(self, problem):
-            return problem.rule in self.rules
-
     class DisableLineDirective(DisableDirective):
         def process_comment(self, comment):
             comment = str(comment)
