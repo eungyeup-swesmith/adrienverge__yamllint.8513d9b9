@@ -121,7 +121,9 @@ def check_inline_mapping(line):
                         t = loader.get_token()
                         if isinstance(t, yaml.ScalarToken):
                             return (
-                                ' ' not in line.content[t.start_mark.column:])
+                                ' ' not in line.content[
+                                    t.start_mark.column:t.end_mark.column
+                                ])
     except yaml.scanner.ScannerError:
         pass
 
