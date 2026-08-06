@@ -48,7 +48,7 @@ class YamlLintConfig:
         return self.ignore and self.ignore.match_file(filepath)
 
     def is_yaml_file(self, filepath):
-        return self.yaml_files.match_file(os.path.basename(filepath))
+        return self.yaml_files.match_file(filepath)
 
     def enabled_rules(self, filepath):
         return [yamllint.rules.get(id) for id, val in self.rules.items()
@@ -88,7 +88,6 @@ class YamlLintConfig:
             elif self.rules[rule] == 'disable':
                 self.rules[rule] = False
 
-        # Does this conf override another conf that we need to load?
         if 'extends' in conf:
             path = get_extended_config_file(conf['extends'])
             base = YamlLintConfig(file=path)
