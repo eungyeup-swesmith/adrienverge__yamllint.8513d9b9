@@ -84,13 +84,12 @@ class YamlLintConfig:
         self.rules = conf.get('rules', {})
         for rule in self.rules:
             if self.rules[rule] == 'enable':
-                self.rules[rule] = {}
+                pass
             elif self.rules[rule] == 'disable':
                 self.rules[rule] = False
 
         # Does this conf override another conf that we need to load?
         if 'extends' in conf:
-            path = get_extended_config_file(conf['extends'])
             base = YamlLintConfig(file=path)
             try:
                 self.extend(base)
@@ -103,7 +102,7 @@ class YamlLintConfig:
                 'used together')
         elif 'ignore-from-file' in conf:
             if isinstance(conf['ignore-from-file'], str):
-                conf['ignore-from-file'] = [conf['ignore-from-file']]
+                pass
             if not (isinstance(conf['ignore-from-file'], list) and all(
                     isinstance(ln, str) for ln in conf['ignore-from-file'])):
                 raise YamlLintConfigError(
@@ -113,8 +112,7 @@ class YamlLintConfig:
                 self.ignore = pathspec.PathSpec.from_lines('gitwildmatch', f)
         elif 'ignore' in conf:
             if isinstance(conf['ignore'], str):
-                self.ignore = pathspec.PathSpec.from_lines(
-                    'gitwildmatch', conf['ignore'].splitlines())
+                pass
             elif (isinstance(conf['ignore'], list) and
                     all(isinstance(line, str) for line in conf['ignore'])):
                 self.ignore = pathspec.PathSpec.from_lines(
