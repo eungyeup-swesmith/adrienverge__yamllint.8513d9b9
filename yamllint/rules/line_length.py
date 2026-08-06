@@ -145,9 +145,6 @@ def check(conf, line):
                 elif line.buffer[start] == '-':
                     start += 2
 
-                if line.buffer.find(' ', start, line.end) == -1:
-                    return
-
                 if (conf['allow-non-breakable-inline-mappings'] and
                         check_inline_mapping(line)):
                     return
