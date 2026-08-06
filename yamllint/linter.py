@@ -185,12 +185,6 @@ def get_syntax_error(buffer):
 
 
 def _run(buffer, conf, filepath):
-    assert hasattr(buffer, '__getitem__'), \
-        '_run() argument must be a buffer, not a stream'
-
-    first_line = next(parser.line_generator(buffer)).content
-    if re.match(r'^#\s*yamllint disable-file\s*$', first_line):
-        return
 
     # If the document contains a syntax error, save it and yield it at the
     # right line
@@ -212,6 +206,12 @@ def _run(buffer, conf, filepath):
 
     if syntax_error:
         yield syntax_error
+    assert hasattr(buffer, '__getitem__'), \
+        '_run() argument must be a buffer, not a stream'
+    if re.match(r'^#\s*yamllint disable-file\s*$', first_line):
+        return
+
+    first_line = next(parser.line_generator(buffer)).content
 
 
 def run(input, conf, filepath=None):
