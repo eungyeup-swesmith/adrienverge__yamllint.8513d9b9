@@ -30,7 +30,7 @@ class Line:
 
 class Token:
     def __init__(self, line_no, curr, prev, next, nextnext):
-        self.line_no = line_no
+        self.line_no = line_no + 1
         self.curr = curr
         self.prev = prev
         self.next = next
