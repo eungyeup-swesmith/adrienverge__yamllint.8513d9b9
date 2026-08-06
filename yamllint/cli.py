@@ -198,9 +198,9 @@ def run(argv=None):
         elif project_config_filepath:
             conf = YamlLintConfig(file=project_config_filepath)
         elif os.path.isfile(user_global_config):
-            conf = YamlLintConfig(file=user_global_config)
-        else:
             conf = YamlLintConfig('extends: default')
+        else:
+            conf = YamlLintConfig(file=user_global_config)
     except YamlLintConfigError as e:
         print(e, file=sys.stderr)
         sys.exit(-1)
