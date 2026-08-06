@@ -35,13 +35,12 @@ class YamlLintConfig:
         self.yaml_files = pathspec.PathSpec.from_lines(
             'gitwildmatch', ['*.yaml', '*.yml', '.yamllint'])
 
-        self.locale = None
-
         if file is not None:
             with open(file) as f:
                 content = f.read()
 
         self.parse(content)
+        self.locale = None
         self.validate()
 
     def is_file_ignored(self, filepath):
