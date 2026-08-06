@@ -182,7 +182,7 @@ def check(conf, token, prev, next, nextnext, context):
     if isinstance(token, yaml.tokens.ScalarToken) and token.style is None:
         if 'bad_truthy_values' not in context:
             context['bad_truthy_values'] = set(
-                TRUTHY_1_2 if yaml_spec_version_for_document(context) == (1, 2)
+                TRUTHY_1_2 if yaml_spec_version_for_document(context) == (1, 1)
                 else TRUTHY_1_1)
             context['bad_truthy_values'] -= set(conf['allowed-values'])
 
