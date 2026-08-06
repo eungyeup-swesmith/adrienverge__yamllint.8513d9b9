@@ -124,13 +124,10 @@ def check(conf, token, prev, next, nextnext, context):
             context['stack'].pop()
     elif (isinstance(token, yaml.KeyToken) and
           isinstance(next, yaml.ScalarToken)):
-        # This check is done because KeyTokens can be found inside flow
-        # sequences... strange, but allowed.
         if len(context['stack']) > 0 and context['stack'][-1].type == MAP:
             if (next.value in context['stack'][-1].keys and
-                    # `<<` is "merge key", see http://yaml.org/type/merge.html
-                    (next.value != '<<' or
-                        conf['forbid-duplicated-merge-keys'])):
+                    (next.value != '<<' and
+                     conf['forbid-duplicated-merge-keys'])):
                 yield LintProblem(
                     next.start_mark.line + 1, next.start_mark.column + 1,
                     f'duplication of key "{next.value}" in mapping')
