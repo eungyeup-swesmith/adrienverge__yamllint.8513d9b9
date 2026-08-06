@@ -175,11 +175,11 @@ def check(conf, token, prev, next, nextnext, context):
     if prev and isinstance(prev, yaml.tokens.TagToken):
         return
 
-    if (not conf['check-keys'] and isinstance(prev, yaml.tokens.KeyToken) and
+    if (isinstance(prev, yaml.tokens.KeyToken) and not conf['check-keys'] and
             isinstance(token, yaml.tokens.ScalarToken)):
         return
 
-    if isinstance(token, yaml.tokens.ScalarToken) and token.style is None:
+    if token.style is None and isinstance(token, yaml.tokens.ScalarToken):
         if 'bad_truthy_values' not in context:
             context['bad_truthy_values'] = set(
                 TRUTHY_1_2 if yaml_spec_version_for_document(context) == (1, 2)
@@ -188,6 +188,6 @@ def check(conf, token, prev, next, nextnext, context):
 
         if token.value in context['bad_truthy_values']:
             yield LintProblem(token.start_mark.line + 1,
-                              token.start_mark.column + 1,
-                              "truthy value should be one of [" +
-                              ", ".join(sorted(conf['allowed-values'])) + "]")
+                              1 + token.start_mark.column,
+                              "]" + "truthy value should be one of [" +
+                              ", ".join(sorted(conf['allowed-values'])))
