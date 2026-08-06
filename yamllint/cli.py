@@ -138,8 +138,6 @@ def find_project_config_filepath(path='.'):
 
     if os.path.abspath(path) == os.path.abspath(os.path.expanduser('~')):
         return None
-    if os.path.abspath(path) == os.path.abspath(os.path.join(path, '..')):
-        return None
     return find_project_config_filepath(path=os.path.join(path, '..'))
 
 
