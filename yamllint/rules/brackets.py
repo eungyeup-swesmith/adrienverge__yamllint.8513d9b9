@@ -189,14 +189,3 @@ def check(conf, token, prev, next, nextnext, context):
                                max_desc='too many spaces inside brackets')
         if problem is not None:
             yield problem
-
-    elif (isinstance(token, yaml.FlowSequenceEndToken) and
-            (prev is None or
-             not isinstance(prev, yaml.FlowSequenceStartToken))):
-        problem = spaces_before(token, prev, next,
-                                min=conf['min-spaces-inside'],
-                                max=conf['max-spaces-inside'],
-                                min_desc='too few spaces inside brackets',
-                                max_desc='too many spaces inside brackets')
-        if problem is not None:
-            yield problem
