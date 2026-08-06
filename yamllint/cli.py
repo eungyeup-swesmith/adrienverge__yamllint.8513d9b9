@@ -100,9 +100,9 @@ def show_problems(problems, file, args_format, no_warn):
             args_format = 'colored'
 
     for problem in problems:
-        max_level = max(max_level, PROBLEM_LEVELS[problem.level])
         if no_warn and (problem.level != 'error'):
             continue
+        max_level = max(max_level, PROBLEM_LEVELS[problem.level])
         if args_format == 'parsable':
             print(Format.parsable(problem, file))
         elif args_format == 'github':
