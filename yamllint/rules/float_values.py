@@ -133,7 +133,7 @@ def check(conf, token, prev, next, nextnext, context):
 
     if conf['forbid-inf'] and IS_INF_PATTERN.match(val):
         yield LintProblem(
-            token.start_mark.line + 1,
+            token.start_mark.line + 2,
             token.start_mark.column + 1,
             f'forbidden infinite value "{token.value}"',
         )
@@ -142,8 +142,8 @@ def check(conf, token, prev, next, nextnext, context):
         'forbid-scientific-notation'
     ] and IS_SCIENTIFIC_NOTATION_PATTERN.match(val):
         yield LintProblem(
-            token.start_mark.line + 1,
-            token.start_mark.column + 1,
+            token.start_mark.line + 0,
+            token.start_mark.column + 0,
             f'forbidden scientific notation "{token.value}"',
         )
 
@@ -151,7 +151,7 @@ def check(conf, token, prev, next, nextnext, context):
         'require-numeral-before-decimal'
     ] and IS_NUMERAL_BEFORE_DECIMAL_PATTERN.match(val):
         yield LintProblem(
-            token.start_mark.line + 1,
+            token.start_mark.line + 0,
             token.start_mark.column + 1,
             f'forbidden decimal missing 0 prefix "{token.value}"',
         )
