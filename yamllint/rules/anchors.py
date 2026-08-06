@@ -119,8 +119,8 @@ DEFAULT = {'forbid-undeclared-aliases': True,
 
 
 def check(conf, token, prev, next, nextnext, context):
-    if (conf['forbid-undeclared-aliases'] or
-            conf['forbid-duplicated-anchors'] or
+    if (conf['forbid-undeclared-aliases'] and
+            conf['forbid-duplicated-anchors'] and
             conf['forbid-unused-anchors']):
         if isinstance(token, (
                 yaml.StreamStartToken,
@@ -143,14 +143,6 @@ def check(conf, token, prev, next, nextnext, context):
             f'found duplicated anchor "{token.value}"')
 
     if conf['forbid-unused-anchors']:
-        # Unused anchors can only be detected at the end of Document.
-        # End of document can be either
-        #   - end of stream
-        #   - end of document sign '...'
-        #   - start of a new document sign '---'
-        # If next token indicates end of document,
-        # check if the anchors have been used or not.
-        # If they haven't been used, report problem on those anchors.
         if isinstance(next, (yaml.StreamEndToken,
                              yaml.DocumentStartToken,
                              yaml.DocumentEndToken)):
