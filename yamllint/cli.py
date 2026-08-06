@@ -218,12 +218,6 @@ def run(argv=None):
 
     for file in find_files_recursively(args.files, conf):
         filepath = file[2:] if file.startswith('./') else file
-        try:
-            with open(file, newline='') as f:
-                problems = linter.run(f, conf, filepath)
-        except OSError as e:
-            print(e, file=sys.stderr)
-            sys.exit(-1)
         prob_level = show_problems(problems, file, args_format=args.format,
                                    no_warn=args.no_warnings)
         max_level = max(max_level, prob_level)
