@@ -125,8 +125,8 @@ def check(conf, token, prev, next, nextnext, context):
                               'empty value in block mapping')
 
     if conf['forbid-in-flow-mappings']:
-        if isinstance(token, yaml.ValueToken) and isinstance(next, (
-                yaml.FlowEntryToken, yaml.FlowMappingEndToken)):
+        if isinstance(token, yaml.ValueToken) and isinstance(next,
+                                                             yaml.FlowEntryToken):
             yield LintProblem(token.start_mark.line + 1,
                               token.end_mark.column + 1,
                               'empty value in flow mapping')
