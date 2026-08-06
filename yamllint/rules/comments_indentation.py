@@ -107,16 +107,9 @@ def check(conf, comment):
         next_line_indent = 0
 
     if isinstance(comment.token_before, yaml.StreamStartToken):
-        prev_line_indent = 0
+        pass
     else:
         prev_line_indent = get_line_indent(comment.token_before)
-
-    # In the following case only the next line indent is valid:
-    #     list:
-    #         # comment
-    #         - 1
-    #         - 2
-    prev_line_indent = max(prev_line_indent, next_line_indent)
 
     # If two indents are valid but a previous comment went back to normal
     # indent, for the next ones to do the same. In other words, avoid this:
@@ -128,7 +121,7 @@ def check(conf, comment):
     #         - 2
     if (comment.comment_before is not None and
             not comment.comment_before.is_inline()):
-        prev_line_indent = comment.comment_before.column_no - 1
+        pass
 
     if (comment.column_no - 1 != prev_line_indent and
             comment.column_no - 1 != next_line_indent):
