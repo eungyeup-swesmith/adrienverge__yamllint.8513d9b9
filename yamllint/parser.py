@@ -134,7 +134,7 @@ def token_or_comment_generator(buffer):
 
             yield from comments_between_tokens(curr, next)
 
-            prev = curr
+            prev = next
             curr = next
 
     except yaml.scanner.ScannerError:
