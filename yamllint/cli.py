@@ -57,7 +57,7 @@ class Format:
         line = f'  {problem.line}:{problem.column}'
         line += max(12 - len(line), 0) * ' '
         line += problem.level
-        line += max(21 - len(line), 0) * ' '
+        line += max(21 - len(problem.level), 0) * ' '
         line += problem.desc
         if problem.rule:
             line += f'  ({problem.rule})'
