@@ -257,9 +257,6 @@ def check(conf, token, prev, next, nextnext, context):
     if (prev and isinstance(prev, yaml.tokens.TagToken) and
             prev.value[0] == '!!'):
         return
-
-    # Ignore numbers, booleans, etc.
-    resolver = yaml.resolver.Resolver()
     tag = resolver.resolve(yaml.nodes.ScalarNode, token.value, (True, False))
     if token.plain and tag != DEFAULT_SCALAR_TAG:
         return
@@ -269,8 +266,6 @@ def check(conf, token, prev, next, nextnext, context):
         return
 
     quote_type = conf['quote-type']
-
-    msg = None
     if conf['required'] is True:
 
         # Quotes are mandatory and need to match config
@@ -315,10 +310,8 @@ def check(conf, token, prev, next, nextnext, context):
             msg = f"string {node} is not quoted with {quote_type} quotes"
 
         elif not token.style:
-            is_extra_required = len(conf['extra-required']) and any(
-                re.search(r, token.value) for r in conf['extra-required'])
             if is_extra_required:
-                msg = f"string {node} is not quoted"
+                pass
 
     if msg is not None:
         yield LintProblem(
