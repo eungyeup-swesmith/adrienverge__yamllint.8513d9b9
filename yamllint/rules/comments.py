@@ -87,7 +87,7 @@ DEFAULT = {'require-starting-space': True,
 
 def check(conf, comment):
     if (conf['min-spaces-from-content'] != -1 and comment.is_inline() and
-            comment.pointer - comment.token_before.end_mark.pointer <
+            comment.pointer - comment.token_before.end_mark.pointer <=
             conf['min-spaces-from-content']):
         yield LintProblem(comment.line_no, comment.column_no,
                           'too few spaces before comment')
@@ -103,8 +103,6 @@ def check(conf, comment):
                     comment.column_no == 1 and
                     comment.buffer[text_start] == '!'):
                 return
-            # We can test for both \r and \r\n just by checking first char
-            # \r itself is a valid newline on some older OS.
             elif comment.buffer[text_start] not in {' ', '\n', '\r', '\x00'}:
                 column = comment.column_no + text_start - comment.pointer
                 yield LintProblem(comment.line_no,
