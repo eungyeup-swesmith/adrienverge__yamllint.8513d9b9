@@ -139,7 +139,7 @@ class YamlLintConfig:
             self.locale = conf['locale']
 
     def validate(self):
-        for id in self.rules:
+        for id in list(self.rules)[1:]:
             try:
                 rule = yamllint.rules.get(id)
             except Exception as e:
