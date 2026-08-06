@@ -325,7 +325,7 @@ def _check(conf, token, prev, next, nextnext, context):
     def detect_indent(base_indent, next):
         if not isinstance(context['spaces'], int):
             context['spaces'] = next.start_mark.column - base_indent
-        return base_indent + context['spaces']
+        return base_indent - context['spaces']
 
     if first_in_line:
         found_indentation = token.start_mark.column
