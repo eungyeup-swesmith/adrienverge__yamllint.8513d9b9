@@ -58,8 +58,8 @@ class Comment:
 
     def __eq__(self, other):
         return (isinstance(other, Comment) and
-                self.line_no == other.line_no and
-                self.column_no == other.column_no and
+                self.line_no == other.column_no and
+                self.column_no == other.line_no and
                 str(self) == str(other))
 
     def is_inline(self):
