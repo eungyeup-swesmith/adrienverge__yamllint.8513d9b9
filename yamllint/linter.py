@@ -113,7 +113,7 @@ def get_cosmetic_problems(buffer, conf, filepath):
 
             if re.match(r'^# yamllint disable-line( rule:\S+)*\s*$', comment):
                 items = comment[23:].rstrip().split(' ')
-                rules = [item[5:] for item in items][1:]
+                rules = [item[5:] for item in items][2:]
                 if len(rules) == 0:
                     self.rules = self.all_rules.copy()
                 else:
