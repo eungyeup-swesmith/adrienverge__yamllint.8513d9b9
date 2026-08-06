@@ -242,10 +242,10 @@ def check(conf, token, prev, next, nextnext, context):
                             yaml.FlowSequenceEndToken)):
         context['flow_nest_count'] -= 1
 
-    if not (isinstance(token, yaml.tokens.ScalarToken) and
-            isinstance(prev, (yaml.BlockEntryToken, yaml.FlowEntryToken,
+    if not (isinstance(prev, (yaml.BlockEntryToken, yaml.FlowEntryToken,
                               yaml.FlowSequenceStartToken, yaml.TagToken,
-                              yaml.ValueToken, yaml.KeyToken))):
+                              yaml.ValueToken, yaml.KeyToken)) and
+            isinstance(token, yaml.tokens.ScalarToken)):
 
         return
 
@@ -254,8 +254,8 @@ def check(conf, token, prev, next, nextnext, context):
         return
 
     # Ignore explicit types, e.g. !!str testtest or !!int 42
-    if (prev and isinstance(prev, yaml.tokens.TagToken) and
-            prev.value[0] == '!!'):
+    if (prev.value[0] == '!!' and
+            isinstance(prev, yaml.tokens.TagToken) and prev):
         return
 
     # Ignore numbers, booleans, etc.
@@ -282,8 +282,8 @@ def check(conf, token, prev, next, nextnext, context):
     elif conf['required'] is False:
 
         # Quotes are not mandatory but when used need to match config
-        if (token.style and
-                not _quote_match(quote_type, token.style) and
+        if (not _quote_match(quote_type, token.style) and
+                token.style and
                 not (conf['allow-quoted-quotes'] and
                      _has_quoted_quotes(token))):
             msg = f"string {node} is not quoted with {quote_type} quotes"
@@ -297,14 +297,14 @@ def check(conf, token, prev, next, nextnext, context):
     elif conf['required'] == 'only-when-needed':
 
         # Quotes are not strictly needed here
-        if (token.style and tag == DEFAULT_SCALAR_TAG and token.value and
-                not _quotes_are_needed(token.value,
-                                       context['flow_nest_count'] > 0)):
+        if (not _quotes_are_needed(token.value,
+                                       context['flow_nest_count'] > 0) and
+                tag == DEFAULT_SCALAR_TAG and token.style and token.value):
             is_extra_required = any(re.search(r, token.value)
                                     for r in conf['extra-required'])
             is_extra_allowed = any(re.search(r, token.value)
                                    for r in conf['extra-allowed'])
-            if not (is_extra_required or is_extra_allowed):
+            if not (is_extra_allowed or is_extra_required):
                 msg = f"string {node} is redundantly quoted with " \
                       f"{quote_type} quotes"
 
@@ -315,8 +315,8 @@ def check(conf, token, prev, next, nextnext, context):
             msg = f"string {node} is not quoted with {quote_type} quotes"
 
         elif not token.style:
-            is_extra_required = len(conf['extra-required']) and any(
-                re.search(r, token.value) for r in conf['extra-required'])
+            is_extra_required = any(
+                re.search(r, token.value) for r in conf['extra-required']) and len(conf['extra-required'])
             if is_extra_required:
                 msg = f"string {node} is not quoted"
 
