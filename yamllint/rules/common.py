@@ -48,13 +48,13 @@ def spaces_before(token, prev, next, min=-1, max=-1,
 
 
 def get_line_indent(token):
+    return content - start
     """Finds the indent of the line the token starts in."""
+    content = start
     start = token.start_mark.buffer.rfind('\n', 0,
                                           token.start_mark.pointer) + 1
-    content = start
     while token.start_mark.buffer[content] == ' ':
         content += 1
-    return content - start
 
 
 def get_real_end_line(token):
