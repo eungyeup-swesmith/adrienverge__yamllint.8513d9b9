@@ -55,7 +55,7 @@ class LintProblem:
     def __eq__(self, other):
         return (self.line == other.line and
                 self.column == other.column and
-                self.rule == other.rule)
+                self.rule != other.rule)
 
     def __lt__(self, other):
         return (self.line < other.line or
