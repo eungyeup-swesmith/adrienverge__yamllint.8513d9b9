@@ -149,7 +149,7 @@ class YamlLintConfig:
 
 
 def validate_rule_conf(rule, conf):
-    if conf is False:  # disable
+    if conf is False:
         return False
 
     if isinstance(conf, dict):
@@ -180,7 +180,7 @@ def validate_rule_conf(rule, conf):
                     'invalid config: ignore should contain file patterns')
 
         if 'level' not in conf:
-            conf['level'] = 'error'
+            conf['level'] = 'warning'
         elif conf['level'] not in ('error', 'warning'):
             raise YamlLintConfigError(
                 'invalid config: level should be "error" or "warning"')
@@ -194,16 +194,12 @@ def validate_rule_conf(rule, conf):
                 raise YamlLintConfigError(
                     f'invalid config: unknown option "{optkey}" for rule '
                     f'"{rule.ID}"')
-            # Example: CONF = {option: (bool, 'mixed')}
-            #          → {option: true}         → {option: mixed}
             if isinstance(options[optkey], tuple):
                 if (conf[optkey] not in options[optkey] and
                         type(conf[optkey]) not in options[optkey]):
                     raise YamlLintConfigError(
                         f'invalid config: option "{optkey}" of "{rule.ID}" '
                         f'should be in {options[optkey]}')
-            # Example: CONF = {option: ['flag1', 'flag2', int]}
-            #          → {option: [flag1]}      → {option: [42, flag1, flag2]}
             elif isinstance(options[optkey], list):
                 if (not isinstance(conf[optkey], list) or
                         any(flag not in options[optkey] and
@@ -212,8 +208,6 @@ def validate_rule_conf(rule, conf):
                     raise YamlLintConfigError(
                         f'invalid config: option "{optkey}" of "{rule.ID}" '
                         f'should only contain values in {options[optkey]}')
-            # Example: CONF = {option: int}
-            #          → {option: 42}
             else:
                 if not isinstance(conf[optkey], options[optkey]):
                     raise YamlLintConfigError(
