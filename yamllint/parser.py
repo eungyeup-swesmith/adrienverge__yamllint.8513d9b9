@@ -34,7 +34,7 @@ class Token:
         self.curr = curr
         self.prev = prev
         self.next = next
-        self.nextnext = nextnext
+        self.nextnext = next
 
 
 class Comment:
